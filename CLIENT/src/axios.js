@@ -1,46 +1,32 @@
-// PREVIOUS CODE
-// import axios from "axios";
-
-// console.log(localStorage.getItem("accessToken"));
-
-// export const makeRequest = axios.create({
-//   baseURL: `${process.env.REACT_APP_SERVER_URL}/api/`,
-//   withCredentials: true,
-//   headers: {
-//     accessToken: localStorage.getItem("accessToken")
-//   }
-// });
-
-
 import axios from "axios";
+import { signOut } from "firebase/auth";
+import { auth } from "./firebase";
+import { clearSession } from "./utils/session";
 
-// Create a function to get the access token from localStorage
-const getAccessToken = () => {
-  return localStorage.getItem("accessToken");
-};
-
-// Create a new instance of axios with a custom request interceptor
+// The API client for everything except login and register.
 export const makeRequest = axios.create({
   baseURL: `${process.env.REACT_APP_SERVER_URL}/api/`,
   withCredentials: true,
 });
 
-// Add a request interceptor to update the access token before each request
-makeRequest.interceptors.request.use(
-  function(config) {
-    // Get the latest access token before each request
-    const accessToken = getAccessToken();
-    
-    // Set the accessToken header in the request config
-    if (accessToken) {
-      config.headers.accessToken = accessToken;
+// Adds the token saved at login to every request, read fresh each time so a
+// new login takes effect straight away.
+makeRequest.interceptors.request.use((config) => {
+  const accessToken = localStorage.getItem("accessToken");
+  if (accessToken) config.headers.accessToken = accessToken;
+  return config;
+});
+
+// A 401 means the token has expired or is no longer valid: end the session
+// and go back to the login page instead of showing errors everywhere.
+makeRequest.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    if (error.response?.status === 401 && localStorage.getItem("accessToken")) {
+      clearSession();
+      await signOut(auth).catch(() => {});
+      window.location.assign("/login");
     }
-    
-    return config;
-  },
-  function(error) {
-    console.error('makeRequest error:', error);
-    // Do something with request error
     return Promise.reject(error);
   }
 );

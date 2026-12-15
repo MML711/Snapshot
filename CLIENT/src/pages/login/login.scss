@@ -73,6 +73,16 @@
         padding: 20px 10px;
       }
 
+      .error {
+        color: #d93025;
+        font-size: 14px;
+      }
+
+      .notice {
+        color: #188038;
+        font-size: 14px;
+      }
+
       button {
         width: 50%;
         padding: 10px;
@@ -81,6 +91,11 @@
         color: white;
         font-weight: bold;
         cursor: pointer;
+
+        &:disabled {
+          opacity: 0.6;
+          cursor: wait;
+        }
       }
     }
   }

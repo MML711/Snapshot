@@ -12,7 +12,7 @@ import NavBar from "./components/navBar/NavBar";
 import LeftBar from "./components/leftBar/LeftBar";
 import RightBar from "./components/rightBar/RightBar";
 import "./style.scss";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { DarkModeContext } from "./context/darkModeContext";
 import { AuthContext } from "./context/authContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -22,7 +22,7 @@ import Friends from "./pages/friends/Friends";
 
 function App() {
 
-  const { currentUser, logout } = useContext(AuthContext);
+  const { currentUser } = useContext(AuthContext);
 
   const { darkMode } = useContext(DarkModeContext);
 
@@ -33,17 +33,6 @@ function App() {
   const toggleSide = () => {
     setSide(!side);
   };
-
-  const storedExpirationDate = localStorage.getItem('snap_expiration');
-  const expirationDate = new Date(storedExpirationDate);
-  const now = new Date();
-  const duration = expirationDate.getTime() - now.getTime();
-
-  useEffect(() => {
-    setTimeout(() => {
-      logout();
-    }, duration);
-  }, [logout, duration]);
 
   const Layout = () => {
     return (
