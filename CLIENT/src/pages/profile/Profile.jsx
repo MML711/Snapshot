@@ -16,6 +16,7 @@ import { Fragment, useContext, useState } from "react";
 import { AuthContext } from "../../context/authContext";
 import Update from "../../components/update/Update";
 import Share from "../../components/share/Share";
+import { avatarOf, coverOf } from "../../utils/images";
 
 const Profile = () => {
   const [openUpdate, setOpenUpdate] = useState(false);
@@ -67,8 +68,8 @@ const Profile = () => {
       ) : (
         <Fragment>
           <div className="images">
-            <img src={data.coverPic} alt="" className="cover" />
-            <img src={data.profilePic} alt="" className="profilePic" />
+            <img src={coverOf(data.coverPic)} alt="" className="cover" />
+            <img src={avatarOf(data.profilePic)} alt="" className="profilePic" />
           </div>
           <div className="profileContainer">
             <div className="userInfo">

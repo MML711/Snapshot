@@ -12,6 +12,7 @@ import {
 } from "firebase/firestore";
 import { db } from "../../firebase";
 import { FirebaseAuthContext } from "../../context/firebaseAuthContext";
+import { avatarOf } from "../../utils/images";
 
 const Search = () => {
   const [username, setUsername] = useState("");
@@ -105,7 +106,7 @@ const Search = () => {
       {err && <span>User not found!</span>}
       {user && (
         <div className="userChat" onClick={handleSelect}>
-          <img src={user.photoURL} alt="" />
+          <img src={avatarOf(user.photoURL)} alt="" />
           <div className="userChatInfo">
             <span>{user.displayName}</span>
           </div>

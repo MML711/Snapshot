@@ -9,6 +9,7 @@ import { makeRequest } from "../../axios";
 import { v4 as uuid } from "uuid";
 import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
 import { storage } from "../../firebase";
+import { avatarOf } from "../../utils/images";
 
 const Share = () => {
   const [file, setFile] = useState(null);
@@ -69,7 +70,7 @@ const Share = () => {
       <div className="container">
         <div className="top">
           <div className="left">
-            <img src={currentUser.profilePic} alt="" />
+            <img src={avatarOf(currentUser.profilePic)} alt="" />
             <input
               type="text"
               placeholder={`What's on your mind ${currentUser.name}?`}

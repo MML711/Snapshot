@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useRef } from "react";
 import { FirebaseAuthContext } from "../../context/firebaseAuthContext";
 import { ChatContext } from "../../context/chatContext";
+import { avatarOf } from "../../utils/images";
 
 const Message = ({ message }) => {
   const { firebaseCurrentUser } = useContext(FirebaseAuthContext);
@@ -21,11 +22,11 @@ const Message = ({ message }) => {
     >
       <div className="messageInfo">
         <img
-          src={
+          src={avatarOf(
             message.senderId === firebaseCurrentUser.uid
               ? firebaseCurrentUser.photoURL
               : data.user.photoURL
-          }
+          )}
           alt=""
         />
         <span>just now</span>

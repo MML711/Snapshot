@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
 import { AuthContext } from "../../context/authContext";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
+import { avatarOf } from "../../utils/images";
 
 const Friend = ({ user, sty }) => {
   const { currentUser } = useContext(AuthContext);
@@ -50,7 +51,7 @@ const Friend = ({ user, sty }) => {
     >
       <div className="friend" style={sty}>
         <div className="container">
-          <img src={user.profilePic} alt="" />
+          <img src={avatarOf(user.profilePic)} alt="" />
           <span>{user.name}</span>
           {sty ? (
             <button onClick={handleFollow}>

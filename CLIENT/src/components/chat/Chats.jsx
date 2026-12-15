@@ -3,6 +3,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { db } from "../../firebase";
 import { FirebaseAuthContext } from "../../context/firebaseAuthContext";
 import { ChatContext } from "../../context/chatContext";
+import { avatarOf } from "../../utils/images";
 
 const Chats = () => {
   const [chats, setChats] = useState([]);
@@ -39,7 +40,7 @@ const Chats = () => {
       {Object.entries(chats)?.sort((a,b)=>b[1].date - a[1].date).map((chat) => (
         <div className="userChat" key={chat[0]} onClick={() => handleSelect(chat[1].userInfo)} tabIndex="0">
           <img
-            src={chat[1].userInfo.photoURL}
+            src={avatarOf(chat[1].userInfo.photoURL)}
             alt=""
           />
           <div className="userChatInfo">

@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
 import Add from "./Add";
 import Story from "./Story";
+import { avatarOf } from "../../utils/images";
 
 const Stories = () => {
   const [openUpdate, setOpenUpdate] = useState(false);
@@ -20,7 +21,7 @@ const Stories = () => {
   return (
     <div className="stories">
       <div className="userStory">
-        <img src={currentUser.profilePic} alt="" />
+        <img src={avatarOf(currentUser.profilePic)} alt="" />
         <span>{currentUser.name}</span>
         <button onClick={() => setOpenUpdate(true)}>+</button>
       </div>
@@ -36,7 +37,7 @@ const Stories = () => {
         </div>
       )}
       {openUpdate && (
-        <Add setOpenUpdate={setOpenUpdate} pic={currentUser.profilePic} />
+        <Add setOpenUpdate={setOpenUpdate} pic={avatarOf(currentUser.profilePic)} />
       )}
     </div>
   );
