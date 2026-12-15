@@ -13,8 +13,8 @@ const RightBar = () => {
   const { currentUser } = useContext(AuthContext);
   const { darkMode } = useContext(DarkModeContext);
 
-  const { isLoading: sIsLoading, data: suggestionData } = useQuery(
-    ["suggestion"],
+  const { isLoading: sIsLoading, error: sError, data: suggestionData } = useQuery(
+    ["suggestion", currentUser.id],
     () =>
       makeRequest.get("/items/suggestions/" + currentUser.id).then((res) => {
         return res.data;
@@ -57,6 +57,8 @@ const RightBar = () => {
             <div className="wrapper">
               {sIsLoading
                 ? "Loading..."
+                : sError
+                ? "Couldn't load suggestions"
                 : suggestionData.map((s) => (
                     <div className="user" key={s.userId}>
                       <Friend user={s} key={s.userId} sty={STYLE} />

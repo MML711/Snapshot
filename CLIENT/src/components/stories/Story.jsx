@@ -19,8 +19,8 @@ const Story = ({ story }) => {
     },
     {
       onSuccess: () => {
-        // Invalidate and refetch
         queryClient.invalidateQueries(["stories"]);
+        queryClient.invalidateQueries(["picture"]);
       },
     }
   );

@@ -5,6 +5,7 @@ import moment from "moment";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
 import { avatarOf } from "../../utils/images";
+import { errorMessage } from "../../utils/errors";
 
 const Comments = ({ postId }) => {
   const [desc, setDesc] = useState("");
@@ -30,35 +31,31 @@ const Comments = ({ postId }) => {
   //   },
   // ];
 
-  const { isLoading, data } = useQuery(["comments"], () =>
+  // Keyed by post, so each post shows its own comments.
+  const { isLoading, error, data } = useQuery(["comments", postId], () =>
     makeRequest.get("/comments?postId=" + postId).then((res) => {
       return res.data;
     })
   );
 
-  console.log(data);
-
   const queryClient = useQueryClient();
 
   const mutation = useMutation(
-    (newComments) => {
-      return makeRequest.post("/comments", newComments, {
-        withCredentials: true,
-      });
+    (newComment) => {
+      return makeRequest.post("/comments", newComment);
     },
     {
       onSuccess: () => {
-        // Invalidate and refetch
-        queryClient.invalidateQueries(["comments"]);
+        setDesc("");
+        queryClient.invalidateQueries(["comments", postId]);
       },
     }
   );
 
   const handleClick = async (e) => {
     e.preventDefault();
-
-    mutation.mutate({ desc, postId });
-    setDesc("");
+    if (!desc.trim() || mutation.isLoading) return;
+    mutation.mutate({ desc: desc.trim(), postId });
   };
 
   return (
@@ -69,15 +66,25 @@ const Comments = ({ postId }) => {
           type="text"
           placeholder="write a comment"
           value={desc}
+          maxLength={1000}
           onChange={(e) => {
             setDesc(e.target.value);
           }}
         />
-        <button onClick={handleClick}>Send</button>
+        <button onClick={handleClick} disabled={!desc.trim() || mutation.isLoading}>
+          {mutation.isLoading ? "Sending..." : "Send"}
+        </button>
       </div>
+      {mutation.isError && (
+        <span className="form-error" role="alert">
+          {errorMessage(mutation.error)}
+        </span>
+      )}
       {isLoading
         ? "Loading..."
-        : data?.map((comment) => (
+        : error
+        ? errorMessage(error)
+        : data.map((comment) => (
             <div className="comment" key={comment.id}>
               <img src={avatarOf(comment.profilePic)} alt="" />
               <div className="info">
