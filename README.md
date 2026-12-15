@@ -60,7 +60,8 @@ Each part of the system does the job it is best at:
 1. The user logs in with email and password; the API checks the password against the bcrypt hash in MySQL.
 2. The API returns a JWT signed with `JWT_SECRET_KEY`, valid for 15 hours.
 3. The client stores the token, and an Axios interceptor ([CLIENT/src/axios.js](CLIENT/src/axios.js)) attaches it to every request in an `accessToken` header.
-4. Protected endpoints verify the token before touching the database, and only let users delete or edit their own content.
+4. One middleware ([API/middleware/auth.js](API/middleware/auth.js)) verifies the token on every route except register and login. Handlers take the user's ID from the token, never from the request, so users can only edit or delete their own content.
+5. Firebase Security Rules protect the chat: only the two people in a conversation can read it, and uploads must be signed-in images under 10 MB.
 
 ## Getting started
 
@@ -170,33 +171,44 @@ The client is preconfigured with the project's Firebase app in [CLIENT/src/fireb
 
 ## API reference
 
-All endpoints are prefixed with `/api`. Endpoints marked 🔒 require a valid JWT in the `accessToken` request header.
+All endpoints are prefixed with `/api`. Everything except `/auth/*` requires a valid JWT in the `accessToken` request header.
 
 | Method | Endpoint | Description |
 | ------ | -------- | ----------- |
 | `POST` | `/auth/register` | Create an account |
 | `POST` | `/auth/login` | Log in; returns `{ accessToken, info }` |
 | `POST` | `/auth/logout` | Log out |
-| `GET` | `/users/find/:userId` | Get a user's public profile |
-| `PUT` | `/users` 🔒 | Update your own profile |
-| `GET` | `/posts?userId=` 🔒 | List posts, newest first; pass `userId` for one user's posts |
-| `POST` | `/posts` 🔒 | Create a post |
-| `DELETE` | `/posts/:id` 🔒 | Delete your own post |
+| `GET` | `/users/find/:userId` | Get a user's profile (the email only for your own) |
+| `PUT` | `/users` | Update your own profile; only the fields sent change |
+| `GET` | `/posts?userId=` | List posts, newest first; pass `userId` for one user's posts |
+| `POST` | `/posts` | Create a post (text, an image, or both) |
+| `DELETE` | `/posts/:id` | Delete your own post |
 | `GET` | `/comments?postId=` | List a post's comments |
-| `POST` | `/comments` 🔒 | Comment on a post |
-| `DELETE` | `/comments/:id` 🔒 | Delete your own comment |
+| `POST` | `/comments` | Comment on a post |
+| `DELETE` | `/comments/:id` | Delete your own comment |
 | `GET` | `/likes?postId=` | List the IDs of users who liked a post |
-| `POST` | `/likes` 🔒 | Like a post |
-| `DELETE` | `/likes?postId=` 🔒 | Unlike a post |
+| `POST` | `/likes` | Like a post |
+| `DELETE` | `/likes?postId=` | Unlike a post |
 | `GET` | `/relationships?followedUserId=` | List the IDs of a user's followers |
-| `POST` | `/relationships` 🔒 | Follow a user |
-| `DELETE` | `/relationships?userId=` 🔒 | Unfollow a user |
-| `GET` | `/stories` 🔒 | List stories |
-| `POST` | `/stories` 🔒 | Add a story |
-| `DELETE` | `/stories/:id` 🔒 | Delete your own story |
-| `GET` | `/items/pictures/:userId` 🔒 | All images a user has shared |
-| `GET` | `/items/friends/:userId` 🔒 | Users that a user follows |
-| `GET` | `/items/suggestions/:userId` 🔒 | Users that a user does not follow yet |
+| `POST` | `/relationships` | Follow a user |
+| `DELETE` | `/relationships?userId=` | Unfollow a user |
+| `GET` | `/stories` | Your stories and those of people you follow, newest first |
+| `POST` | `/stories` | Add a story |
+| `DELETE` | `/stories/:id` | Delete your own story |
+| `GET` | `/items/pictures/:userId` | All images a user has shared |
+| `GET` | `/items/friends/:userId` | Users that a user follows |
+| `GET` | `/items/suggestions/:userId` | Users that a user does not follow yet |
+
+Errors come back as a JSON string with a status code the client can act on:
+
+| Status | When |
+| ------ | ---- |
+| `400` | Invalid input, such as a missing field, a password under 8 characters, or following yourself |
+| `401` | Not logged in, an expired token, or a wrong email or password (the same message for both) |
+| `403` | Deleting someone else's post, comment or story |
+| `404` | The user, post, comment or story doesn't exist |
+| `409` | A taken username or email, or liking or following twice |
+| `500` | Anything unexpected. Details are logged on the server, never sent to the browser |
 
 ## Database
 
@@ -220,8 +232,10 @@ The full definition, with constraints and indexes, is in [API/schema.sql](API/sc
 Snapshot/
 ├── API/                    Express REST API
 │   ├── controllers/        Request handlers and SQL queries
+│   ├── middleware/         JWT check and central error handling
 │   ├── routes/             One router per resource
-│   ├── connect.js          MySQL connection
+│   ├── connect.js          MySQL connection pool
+│   ├── validate.js         Input checks shared by the controllers
 │   ├── index.js            Entry point: middleware, CORS and routes
 │   ├── schema.sql          Database schema
 │   └── .env.example        API configuration template

@@ -1,58 +1,42 @@
-import jwt from "jsonwebtoken";
 import { db } from "../connect.js";
+import { toId } from "../validate.js";
 
-export const getPictures = (req, res) => {
-  const userId = req.params.userId;
+// Every image a user has posted, in posts or stories, newest first.
+export const getPictures = async (req, res) => {
+  const userId = toId(req.params.userId, "User id");
 
-  const token = req.headers.accesstoken;
-  if (!token) return res.status(401).json("Not logged in");
-
-  jwt.verify(token, process.env.JWT_SECRET_KEY, (err, userInfo) => {
-    if (err) return res.status(403).json("Token is not valid");
-
-    const q = `SELECT p.img, p.createdAt FROM posts AS p WHERE p.userId = ? UNION SELECT s.img, s.createdAt FROM stories as s WHERE s.userId = ? ORDER BY createdAt DESC`;
-
-    db.query(q, [userId, userId], (err, data) => {
-      if (err) return res.status(500).json(err);
-      return res.status(200).json(data);
-    });
-  });
+  const [rows] = await db.query(
+    `SELECT p.img, p.createdAt FROM posts AS p WHERE p.userId = ? AND p.img IS NOT NULL AND p.img != ''
+      UNION ALL
+      SELECT s.img, s.createdAt FROM stories AS s WHERE s.userId = ?
+      ORDER BY createdAt DESC`,
+    [userId, userId]
+  );
+  return res.status(200).json(rows);
 };
 
-export const getFriends = (req, res) => {
-  const userId = req.params.userId;
+// Everyone the given user follows.
+export const getFriends = async (req, res) => {
+  const userId = toId(req.params.userId, "User id");
 
-  const token = req.headers.accesstoken;
-  if (!token) return res.status(401).json("Not logged in");
-
-  jwt.verify(token, process.env.JWT_SECRET_KEY, (err, userInfo) => {
-    if (err) return res.status(403).json("Token is not valid");
-
-    const q = `SELECT u.id AS userId, name, username, profilePic FROM users AS u
-          LEFT JOIN relationships AS r ON (u.id = followedUserId) WHERE r.followerUserId = ? ORDER BY u.id DESC`;
-
-    db.query(q, [userId], (err, data) => {
-      if (err) return res.status(500).json(err);
-      return res.status(200).json(data);
-    });
-  });
+  const [rows] = await db.query(
+    `SELECT u.id AS userId, u.name, u.username, u.profilePic FROM users AS u
+      JOIN relationships AS r ON (u.id = r.followedUserId)
+      WHERE r.followerUserId = ? ORDER BY u.id DESC`,
+    [userId]
+  );
+  return res.status(200).json(rows);
 };
 
-export const getSuggestions = (req, res) => {
-  const userId = req.params.userId;
+// People the given user doesn't follow yet, newest accounts first.
+export const getSuggestions = async (req, res) => {
+  const userId = toId(req.params.userId, "User id");
 
-  const token = req.headers.accesstoken;
-  if (!token) return res.status(401).json("Not logged in");
-
-  jwt.verify(token, process.env.JWT_SECRET_KEY, (err, userInfo) => {
-    if (err) return res.status(403).json("Token is not valid");
-
-    const q = `SELECT u.id AS userId, name, username, profilePic FROM users AS u
-          LEFT JOIN relationships AS r ON (u.id = r.followedUserId AND r.followerUserId = ?) WHERE r.followedUserId IS NULL AND u.id != ? ORDER BY u.id DESC`;
-
-    db.query(q, [userId, userId], (err, data) => {
-      if (err) return res.status(500).json(err);
-      return res.status(200).json(data);
-    });
-  });
+  const [rows] = await db.query(
+    `SELECT u.id AS userId, u.name, u.username, u.profilePic FROM users AS u
+      LEFT JOIN relationships AS r ON (u.id = r.followedUserId AND r.followerUserId = ?)
+      WHERE r.followedUserId IS NULL AND u.id != ? ORDER BY u.id DESC`,
+    [userId, userId]
+  );
+  return res.status(200).json(rows);
 };

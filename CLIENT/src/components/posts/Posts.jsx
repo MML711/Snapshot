@@ -25,8 +25,11 @@ const Posts = ({ userId }) => {
   //   },
   // ];
 
-  const { isLoading, error, data } = useQuery(["posts"], () =>
-    makeRequest.get("/posts?userId=" + userId).then((res) => {
+  // The profile page passes a userId; the home feed doesn't. Axios leaves an
+  // undefined param out of the URL, and the id in the key keeps each page's
+  // posts cached separately.
+  const { isLoading, error, data } = useQuery(["posts", userId ?? "feed"], () =>
+    makeRequest.get("/posts", { params: { userId } }).then((res) => {
       return res.data;
     })
   );

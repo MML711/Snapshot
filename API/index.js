@@ -1,5 +1,9 @@
+// First, so .env is loaded before any other module reads process.env.
+import "dotenv/config";
 import express from "express";
 const app = express();
+import { requireAuth } from "./middleware/auth.js";
+import { errorHandler, notFound } from "./middleware/errors.js";
 import authRoutes from "./routes/auth.js";
 import commentRoutes from "./routes/comments.js";
 import likeRoutes from "./routes/likes.js";
@@ -10,8 +14,6 @@ import storyRoutes from "./routes/stories.js";
 import itemRequestRoutes from "./routes/itemRequests.js";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import dotenv from "dotenv";
-dotenv.config();
 
 const PORT = process.env.PORT || 7000;
 
@@ -41,13 +43,18 @@ app.use(
 app.use(cookieParser());
 
 app.use("/api/auth", authRoutes);
-app.use("/api/comments", commentRoutes);
-app.use("/api/likes", likeRoutes);
-app.use("/api/posts", postRoutes);
-app.use("/api/users", userRoutes);
-app.use("/api/stories", storyRoutes);
-app.use("/api/relationships", relationshipRoutes);
-app.use("/api/items", itemRequestRoutes);
+
+// Every other route needs a logged-in user.
+app.use("/api/comments", requireAuth, commentRoutes);
+app.use("/api/likes", requireAuth, likeRoutes);
+app.use("/api/posts", requireAuth, postRoutes);
+app.use("/api/users", requireAuth, userRoutes);
+app.use("/api/stories", requireAuth, storyRoutes);
+app.use("/api/relationships", requireAuth, relationshipRoutes);
+app.use("/api/items", requireAuth, itemRequestRoutes);
+
+app.use("/api", notFound);
+app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`API Server now listening on port ${PORT}`);
