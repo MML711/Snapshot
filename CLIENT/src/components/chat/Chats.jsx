@@ -5,50 +5,54 @@ import { FirebaseAuthContext } from "../../context/firebaseAuthContext";
 import { ChatContext } from "../../context/chatContext";
 import { avatarOf } from "../../utils/images";
 
+// Newest first. A chat whose server timestamp hasn't arrived yet (it was just
+// updated on this device) counts as the newest.
+const byDate = (a, b) =>
+  (b[1].date?.toMillis?.() ?? Infinity) - (a[1].date?.toMillis?.() ?? Infinity);
+
 const Chats = () => {
-  const [chats, setChats] = useState([]);
+  const [chats, setChats] = useState({});
 
   const { firebaseCurrentUser } = useContext(FirebaseAuthContext);
   const { dispatch } = useContext(ChatContext);
 
+  const uid = firebaseCurrentUser?.uid;
+
+  // The listener is removed when the user changes or the page closes.
   useEffect(() => {
-    const getChats = () => {
-      const unsub = onSnapshot(
-        doc(db, "userChats", firebaseCurrentUser.uid),
-        (doc) => {
-          setChats(doc.data());
-        }
-      );
+    if (!uid) return undefined;
 
-      return () => {
-        unsub();
-      };
-    };
-
-    firebaseCurrentUser.uid && getChats();
-  }, [firebaseCurrentUser.uid]);
+    const unsub = onSnapshot(
+      doc(db, "userChats", uid),
+      (snap) => setChats(snap.data() || {}),
+      (err) => console.error("Couldn't load chats:", err)
+    );
+    return unsub;
+  }, [uid]);
 
   const handleSelect = (u) => {
     dispatch({ type: "CHANGE_USER", payload: u });
   };
 
-  // console.log(chats);
-  // console.log(Object.entries(chats));
-
   return (
     <div className="chats">
-      {Object.entries(chats)?.sort((a,b)=>b[1].date - a[1].date).map((chat) => (
-        <div className="userChat" key={chat[0]} onClick={() => handleSelect(chat[1].userInfo)} tabIndex="0">
-          <img
-            src={avatarOf(chat[1].userInfo.photoURL)}
-            alt=""
-          />
-          <div className="userChatInfo">
-            <span>{chat[1].userInfo.displayName}</span>
-            <p>{chat[1].lastMessage?.text}</p>
+      {Object.entries(chats)
+        .filter(([, chat]) => chat.userInfo)
+        .sort(byDate)
+        .map(([chatId, chat]) => (
+          <div
+            className="userChat"
+            key={chatId}
+            onClick={() => handleSelect(chat.userInfo)}
+            tabIndex="0"
+          >
+            <img src={avatarOf(chat.userInfo.photoURL)} alt="" />
+            <div className="userChatInfo">
+              <span>{chat.userInfo.displayName}</span>
+              <p>{chat.lastMessage?.text}</p>
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
     </div>
   );
 };

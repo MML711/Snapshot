@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useRef } from "react";
 import { FirebaseAuthContext } from "../../context/firebaseAuthContext";
 import { ChatContext } from "../../context/chatContext";
+import moment from "moment";
 import { avatarOf } from "../../utils/images";
 
 const Message = ({ message }) => {
@@ -17,22 +18,22 @@ const Message = ({ message }) => {
     <div
       ref={ref}
       className={`message ${
-        message.senderId === firebaseCurrentUser.uid && "owner"
+        message.senderId === firebaseCurrentUser?.uid && "owner"
       }`}
     >
       <div className="messageInfo">
         <img
           src={avatarOf(
-            message.senderId === firebaseCurrentUser.uid
-              ? firebaseCurrentUser.photoURL
+            message.senderId === firebaseCurrentUser?.uid
+              ? firebaseCurrentUser?.photoURL
               : data.user.photoURL
           )}
           alt=""
         />
-        <span>just now</span>
+        <span>{message.date ? moment(message.date.toDate()).fromNow() : ""}</span>
       </div>
       <div className="messageContent">
-        <p>{message.text}</p>
+        {message.text && <p>{message.text}</p>}
         {message.img && <img src={message.img} alt="" />}
       </div>
     </div>
