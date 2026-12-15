@@ -1,197 +1,175 @@
 import { useContext, useState } from "react";
 import "./update.scss";
 import { makeRequest } from "../../axios";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
-import { v4 as uuid } from "uuid";
-import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
-import { db, storage } from "../../firebase";
 import { doc, updateDoc } from "firebase/firestore";
-import { FirebaseAuthContext } from "../../context/firebaseAuthContext";
 import { updateProfile } from "firebase/auth";
+import { auth, db } from "../../firebase";
 import { AuthContext } from "../../context/authContext";
+import {
+  avatarOf,
+  coverOf,
+  IMAGE_ACCEPT,
+  checkImage,
+  uploadImage,
+  useObjectUrl,
+} from "../../utils/images";
+import { errorMessage } from "../../utils/errors";
+
+// "example.com" becomes "https://example.com": the API only accepts full links.
+const normalizeWebsite = (value) => {
+  const text = value.trim();
+  if (!text) return "";
+  return /^https?:\/\//i.test(text) ? text : `https://${text}`;
+};
 
 const Update = ({ setOpenUpdate, user }) => {
   const [profile, setProfile] = useState(null);
   const [cover, setCover] = useState(null);
   const [texts, setTexts] = useState({
-    email: user.email,
-    password: user.password,
-    name: user.name,
-    city: user.city,
-    website: user.website,
+    name: user.name || "",
+    city: user.city || "",
+    website: user.website || "",
   });
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  const { firebaseCurrentUser } = useContext(FirebaseAuthContext);
+  const profilePreview = useObjectUrl(profile);
+  const coverPreview = useObjectUrl(cover);
   const { isUpdated } = useContext(AuthContext);
-
-  const handleChange = (e) => {
-    setTexts((prev) => ({ ...prev, [e.target.name]: [e.target.value] }));
-  };
-
   const queryClient = useQueryClient();
 
-  const mutation = useMutation(
-    (user) => {
-      return makeRequest.put("/users", user);
-    },
-    {
-      onSuccess: () => {
-        // Invalidate and refetch
-        queryClient.invalidateQueries(["user"]);
-      },
-    }
-  );
+  const handleChange = (e) => {
+    setTexts((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
 
-  const handleClick = async (e) => {
+  const handlePicture = (setPicture) => (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const problem = checkImage(file);
+    setError(problem || "");
+    setPicture(problem ? null : file);
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!texts.name.trim()) return setError("Name is required");
 
-    //TODO: find a better way to get image URL
+    setError("");
+    setSaving(true);
+    try {
+      // Upload whichever pictures changed (both, if both did) and wait for
+      // their links before saving anything.
+      const [profileUrl, coverUrl] = await Promise.all([
+        profile ? uploadImage(profile, "ProfilePicture") : null,
+        cover ? uploadImage(cover, "CoverPicture") : null,
+      ]);
 
-    let profileUrl = user.profilePic;
-    let coverUrl = user.coverPic;    
-    
-    if (profile)  {
-      try {
-        const storageRef = ref(storage, `ProfilePicture/${uuid()}`);
-        
-        await uploadBytesResumable(storageRef, profile).then(async () => {
-          await getDownloadURL(storageRef).then(async (downloadURL) => {
-            console.log("downloadURL: " + downloadURL);
+      // Only the fields this form edits; an empty city or website clears it.
+      await makeRequest.put("/users", {
+        name: texts.name.trim(),
+        city: texts.city.trim(),
+        website: normalizeWebsite(texts.website),
+        ...(profileUrl && { profilePic: profileUrl }),
+        ...(coverUrl && { coverPic: coverUrl }),
+      });
 
-            //Update profile
-            await updateProfile(firebaseCurrentUser, {
-              photoURL: downloadURL,
-            });
-
-            await updateDoc(doc(db, "users", firebaseCurrentUser.uid), {
-              email: texts.email,
-              photoURL: downloadURL,
-            });
-
-            profileUrl = downloadURL
-            console.log("profile: " + profileUrl);
-
-            mutation.mutateAsync({ ...texts, profilePic: profileUrl, coverPic: coverUrl });
-            console.log("done in profile");
-          })
-        })
-      } catch (err) {
-        console.log("profile upload error: " + err);
+      // The chat shows the Firebase profile picture, so keep it in step. The
+      // profile is already saved, so a failure here doesn't undo it.
+      if (profileUrl && auth.currentUser) {
+        try {
+          await updateProfile(auth.currentUser, { photoURL: profileUrl });
+          await updateDoc(doc(db, "users", auth.currentUser.uid), {
+            photoURL: profileUrl,
+          });
+        } catch (err) {
+          console.error("Couldn't update the chat picture:", err);
+        }
       }
-    } else if(cover) {
-      try {
-        const storageRef = ref(storage, `CoverPicture/${uuid()}`);
-        
-        await uploadBytesResumable(storageRef, cover).then(async () => {
-          await getDownloadURL(storageRef).then(async (downloadURL) => {
-            console.log("downloadURL: " + downloadURL);
-            coverUrl = downloadURL
-            console.log("cover: " + coverUrl);
 
-            mutation.mutateAsync({ ...texts, profilePic: profileUrl, coverPic: coverUrl });
-            console.log("done in cover");
-          })
-        })
-      } catch (err) {
-        console.log("cover upload error: " + err);
-      }
-    } else {
-      mutation.mutateAsync({ ...texts, profilePic: profileUrl, coverPic: coverUrl });
-      console.log("done in profile");
+      await isUpdated(user.id);
+      queryClient.invalidateQueries(["user", user.id]);
+      queryClient.invalidateQueries(["posts"]);
+      queryClient.invalidateQueries(["comments"]);
+      setOpenUpdate(false);
+    } catch (err) {
+      setError(errorMessage(err));
+      setSaving(false);
     }
-
-    // Update currentUser context when profile is updated
-    isUpdated(user.id)
-
-    setOpenUpdate(false);
-    setCover(null);
-    setProfile(null);
   };
 
   return (
     <div className="update">
       <div className="wrapper">
         <h1>Update Your Profile</h1>
-        <form>
+        <form onSubmit={handleSubmit} noValidate>
           <div className="files">
             <label htmlFor="profile">
               <span>Profile Picture</span>
               <div className="imgContainer">
-                <img
-                  src={
-                    profile
-                    ? URL.createObjectURL(profile)
-                    : user.profilePic
-                  }
-                  alt=""
-                />
+                <img src={profilePreview || avatarOf(user.profilePic)} alt="" />
                 <CloudUploadIcon className="icon" />
               </div>
             </label>
             <input
               type="file"
               id="profile"
+              accept={IMAGE_ACCEPT}
               style={{ display: "none" }}
-              onChange={(e) => setProfile(e.target.files[0])}
-              />
+              onChange={handlePicture(setProfile)}
+            />
             <label htmlFor="cover">
               <span>Cover Picture</span>
               <div className="imgContainer">
-                <img
-                  src={
-                    cover
-                      ? URL.createObjectURL(cover)
-                      : user.coverPic
-                  }
-                  alt=""
-                />
+                <img src={coverPreview || coverOf(user.coverPic)} alt="" />
                 <CloudUploadIcon className="icon" />
               </div>
             </label>
             <input
               type="file"
               id="cover"
+              accept={IMAGE_ACCEPT}
               style={{ display: "none" }}
-              onChange={(e) => setCover(e.target.files[0])}
+              onChange={handlePicture(setCover)}
             />
           </div>
-          <label>Email</label>
+          <label htmlFor="update-name">Name</label>
           <input
-            type="text"
-            value={texts.email}
-            name="email"
-            onChange={handleChange}
-          />
-          <label>Password</label>
-          <input
-            type="text"
-            value={texts.password}
-            name="password"
-            onChange={handleChange}
-          />
-          <label>Name</label>
-          <input
+            id="update-name"
             type="text"
             value={texts.name}
             name="name"
+            maxLength={100}
             onChange={handleChange}
           />
-          <label>Country / City</label>
+          <label htmlFor="update-city">Country / City</label>
           <input
+            id="update-city"
             type="text"
             name="city"
             value={texts.city}
+            maxLength={100}
             onChange={handleChange}
           />
-          <label>Website</label>
+          <label htmlFor="update-website">Website</label>
           <input
+            id="update-website"
             type="text"
             name="website"
+            placeholder="example.com"
             value={texts.website}
+            maxLength={240}
             onChange={handleChange}
           />
-          <button onClick={handleClick}>Update</button>
+          {error && (
+            <span className="form-error" role="alert">
+              {error}
+            </span>
+          )}
+          <button type="submit" disabled={saving}>
+            {saving ? "Saving..." : "Update"}
+          </button>
         </form>
         <button className="close" onClick={() => setOpenUpdate(false)}>
           close
