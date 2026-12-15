@@ -4,65 +4,56 @@ import Map from "../../assets/map.png";
 import Friend from "../../assets/friend.png";
 import { useContext, useState } from "react";
 import { AuthContext } from "../../context/authContext";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
-import { v4 as uuid } from "uuid";
-import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
-import { storage } from "../../firebase";
-import { avatarOf } from "../../utils/images";
+import {
+  avatarOf,
+  IMAGE_ACCEPT,
+  checkImage,
+  uploadImage,
+  useObjectUrl,
+} from "../../utils/images";
+import { errorMessage } from "../../utils/errors";
 
 const Share = () => {
   const [file, setFile] = useState(null);
   const [desc, setDesc] = useState("");
-  const [imgUrl, setImgUrl] = useState("");
+  const [error, setError] = useState("");
+  const [sharing, setSharing] = useState(false);
 
-  const upload = async () => {
-    try {
-      const storageRef = ref(storage, `Images/${uuid()}`);
-
-      await uploadBytesResumable(storageRef, file).then(() => {
-        getDownloadURL(storageRef).then(async (downloadURL) => {
-          setImgUrl(downloadURL);
-          console.log("downloadURL: " + downloadURL);
-        })
-      })
-
-      // const formData = new FormData();
-      // formData.append("file", file);
-      // const res = await makeRequest.post("/upload", formData);
-      // return res.data;
-    } catch (err) {
-      console.log(err);
-    }
-  };
-
+  const preview = useObjectUrl(file);
   const { currentUser } = useContext(AuthContext);
-
   const queryClient = useQueryClient();
 
-  const mutation = useMutation(
-    (newPost) => {
-      return makeRequest.post("/posts", newPost);
-    },
-    {
-      onSuccess: () => {
-        // Invalidate and refetch
-        queryClient.invalidateQueries(["posts"]);
-      },
-    }
-  );
+  const handleFile = (e) => {
+    const chosen = e.target.files[0];
+    e.target.value = ""; // lets the same file be chosen again after removing it
+    if (!chosen) return;
+    const problem = checkImage(chosen);
+    setError(problem || "");
+    setFile(problem ? null : chosen);
+  };
 
-  const handleClick = async (e) => {
+  // Uploads the image first and waits for its link, then saves the post.
+  // The form is cleared only once the server has saved it.
+  const handleShare = async (e) => {
     e.preventDefault();
+    if (!desc.trim() && !file) return setError("Write something or add an image");
 
-    if (file) await upload();
-    mutation.mutateAsync({ desc, img: imgUrl });
-    console.log("imgUrl: " + imgUrl);
-    setDesc("");
-    setFile(null);
-    setImgUrl("");
-
-    window.location.reload(true)
+    setError("");
+    setSharing(true);
+    try {
+      const img = file ? await uploadImage(file, "PostImages") : null;
+      await makeRequest.post("/posts", { desc: desc.trim(), img });
+      setDesc("");
+      setFile(null);
+      queryClient.invalidateQueries(["posts"]);
+      queryClient.invalidateQueries(["picture"]);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSharing(false);
+    }
   };
 
   return (
@@ -74,6 +65,7 @@ const Share = () => {
             <input
               type="text"
               placeholder={`What's on your mind ${currentUser.name}?`}
+              maxLength={2000}
               onChange={(e) => {
                 setDesc(e.target.value);
               }}
@@ -81,19 +73,31 @@ const Share = () => {
             />
           </div>
           <div className="right">
-          {file && <img className="file" src={URL.createObjectURL(file)} alt="" />}
+            {preview && (
+              <img
+                className="file"
+                src={preview}
+                alt="Chosen file, click to remove"
+                title="Click to remove"
+                onClick={() => setFile(null)}
+              />
+            )}
           </div>
         </div>
+        {error && (
+          <span className="form-error" role="alert">
+            {error}
+          </span>
+        )}
         <hr />
         <div className="bottom">
           <div className="left">
             <input
               type="file"
               id="file"
+              accept={IMAGE_ACCEPT}
               style={{ display: "none" }}
-              onChange={(e) => {
-                setFile(e.target.files[0]);
-              }}
+              onChange={handleFile}
             />
             <label htmlFor="file">
               <div className="item">
@@ -111,7 +115,9 @@ const Share = () => {
             </div>
           </div>
           <div className="right">
-            <button onClick={handleClick}>Share</button>
+            <button onClick={handleShare} disabled={sharing}>
+              {sharing ? "Sharing..." : "Share"}
+            </button>
           </div>
         </div>
       </div>
