@@ -4,6 +4,7 @@ import { auth } from "../firebase";
 import { makeRequest } from "../axios";
 import { ensureChatProfile } from "../utils/chatProfile";
 import { clearSession, endSession, tokenExpiry } from "../utils/session";
+import { queryClient } from "../queryClient";
 
 // setTimeout can't wait longer than about 24.8 days; longer waits fire at once.
 const MAX_TIMEOUT = 2 ** 31 - 1;
@@ -38,6 +39,7 @@ export const AuthContextProvider = ({ children }) => {
     }
 
     localStorage.setItem("accessToken", res.data.accessToken);
+    queryClient.clear();
     setCurrentUser(res.data.info);
   }, []);
 
@@ -46,6 +48,7 @@ export const AuthContextProvider = ({ children }) => {
   const logout = useCallback(async () => {
     setCurrentUser(null);
     clearSession();
+    queryClient.clear();
     await Promise.allSettled([signOut(auth), makeRequest.post("/auth/logout")]);
   }, []);
 
