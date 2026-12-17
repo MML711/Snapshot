@@ -67,7 +67,7 @@ Each part of the system does the job it is best at:
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) 18 or newer, with npm
+- [Node.js](https://nodejs.org/) 22 or newer, with npm (18 and 20 are no longer supported by Node.js)
 - [MySQL](https://dev.mysql.com/downloads/mysql/) 8
 - Git
 
@@ -134,7 +134,7 @@ Run the API and the client in two separate terminals.
 ```bash
 cd API
 npm install
-npm start
+npm run dev
 ```
 
 You should see `API Server now listening on port 7000`. The server restarts automatically when you edit a file.
@@ -165,10 +165,10 @@ The client is preconfigured with the project's Firebase app in [CLIENT/src/fireb
 
 | Location | Command         | What it does |
 | -------- | --------------- | ------------ |
-| `API`    | `npm start`     | Starts the API with nodemon (auto-restart on changes) |
+| `API`    | `npm run dev`   | Starts the API and restarts it when a file changes (Node's `--watch`) |
+| `API`    | `npm start`     | Starts the API without watching, as on a server |
 | `CLIENT` | `npm start`     | Starts the React development server on port 3000 |
 | `CLIENT` | `npm run build` | Builds an optimized production bundle into `CLIENT/build` |
-| `CLIENT` | `npm test`      | Runs the client test runner in watch mode |
 
 ## API reference
 
