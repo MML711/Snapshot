@@ -60,7 +60,7 @@ Each part of the system does the job it is best at:
 1. The user logs in with email and password; the API checks the password against the bcrypt hash in MySQL. Failed logins are limited ([API/middleware/rateLimits.js](API/middleware/rateLimits.js)): after 10 for one account, or 50 from one address, within 15 minutes, the API answers 429 until the time is up. Successful logins don't count.
 2. The API returns a JWT signed with `JWT_SECRET_KEY`, valid for 15 hours.
 3. The client stores the token, and an Axios interceptor ([CLIENT/src/axios.js](CLIENT/src/axios.js)) attaches it to every request in an `accessToken` header.
-4. One middleware ([API/middleware/auth.js](API/middleware/auth.js)) verifies the token on every route except register and login. Handlers take the user's ID from the token, never from the request, so users can only edit or delete their own content.
+4. One middleware ([API/middleware/auth.js](API/middleware/auth.js)) verifies the token on every route except register and login, and checks that its account still exists, so a deleted account's token stops working at once. Handlers take the user's ID from the token, never from the request, so users can only edit or delete their own content.
 5. Firebase Security Rules protect the chat: only the two people in a conversation can read it, and uploads must be signed-in images under 10 MB.
 
 ## Getting started
@@ -205,7 +205,7 @@ Errors come back as a JSON string with a status code the client can act on:
 | Status | When |
 | ------ | ---- |
 | `400` | Invalid input, such as a missing field, a password under 8 characters, or following yourself |
-| `401` | Not logged in, an expired token, or a wrong email or password (the same message for both) |
+| `401` | Not logged in, an expired token, a deleted account, or a wrong email or password (the same message for both) |
 | `403` | Deleting someone else's post, comment or story |
 | `404` | The user, post, comment or story doesn't exist |
 | `409` | A taken username or email, or liking or following twice |
