@@ -1,8 +1,20 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import "./login.scss";
 import { useContext, useState } from "react";
 import { AuthContext } from "../../context/authContext";
 import { errorMessage } from "../../utils/errors";
+
+// Why you're back on the login page, when the app signed you out itself
+// (see endSession in utils/session.js).
+const SESSION_NOTICES = {
+  expired: "Your session expired. Please log in again.",
+  ended: "Your session ended. Please log in again.",
+};
 
 const Login = () => {
   const [inputs, setInputs] = useState({
@@ -15,6 +27,10 @@ const Login = () => {
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
   const justRegistered = useLocation().state?.registered;
+  const [searchParams] = useSearchParams();
+  const notice = justRegistered
+    ? "Account created. Log in to continue."
+    : SESSION_NOTICES[searchParams.get("session")];
 
   const handleChange = (e) => {
     setInputs((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -71,8 +87,10 @@ const Login = () => {
               value={inputs.password}
               onChange={handleChange}
             />
-            {justRegistered && !error && (
-              <span className="notice">Account created. Log in to continue.</span>
+            {notice && !error && (
+              <span className="notice" role="status">
+                {notice}
+              </span>
             )}
             {error && (
               <span className="error" role="alert">

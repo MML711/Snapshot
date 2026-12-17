@@ -59,7 +59,7 @@ Each part of the system does the job it is best at:
 
 1. The user logs in with email and password; the API checks the password against the bcrypt hash in MySQL. Failed logins are limited ([API/middleware/rateLimits.js](API/middleware/rateLimits.js)): after 10 for one account, or 50 from one address, within 15 minutes, the API answers 429 until the time is up. Successful logins don't count.
 2. The API returns a JWT signed with `JWT_SECRET_KEY`, valid for 15 hours.
-3. The client stores the token, and an Axios interceptor ([CLIENT/src/axios.js](CLIENT/src/axios.js)) attaches it to every request in an `accessToken` header.
+3. The client stores the token, and an Axios interceptor ([CLIENT/src/axios.js](CLIENT/src/axios.js)) attaches it to every request in an `accessToken` header. When the token expires (at the time written in the token), or the API stops accepting it, the client signs out of both the API and Firebase, and the login page says whether the session expired or ended.
 4. One middleware ([API/middleware/auth.js](API/middleware/auth.js)) verifies the token on every route except register and login, and checks that its account still exists, so a deleted account's token stops working at once. Handlers take the user's ID from the token, never from the request, so users can only edit or delete their own content.
 5. Firebase Security Rules protect the chat: only the two people in a conversation can read it, and uploads must be signed-in images under 10 MB.
 

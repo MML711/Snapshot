@@ -3,7 +3,10 @@ import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { auth } from "../firebase";
 import { makeRequest } from "../axios";
 import { ensureChatProfile } from "../utils/chatProfile";
-import { clearSession } from "../utils/session";
+import { clearSession, endSession, tokenExpiry } from "../utils/session";
+
+// setTimeout can't wait longer than about 24.8 days; longer waits fire at once.
+const MAX_TIMEOUT = 2 ** 31 - 1;
 
 export const AuthContext = createContext();
 
@@ -34,10 +37,7 @@ export const AuthContextProvider = ({ children }) => {
       console.error("Couldn't set up the chat profile:", err);
     }
 
-    const expiration = new Date();
-    expiration.setHours(expiration.getHours() + 15);
     localStorage.setItem("accessToken", res.data.accessToken);
-    localStorage.setItem("snap_expiration", expiration.toISOString());
     setCurrentUser(res.data.info);
   }, []);
 
@@ -58,20 +58,24 @@ export const AuthContextProvider = ({ children }) => {
     if (currentUser) localStorage.setItem("user", JSON.stringify(currentUser));
   }, [currentUser]);
 
-  // Log out when the token expires (it's valid for 15 hours).
+  // End the session when the token expires, at the time the token itself
+  // gives. When the timer fires, the token is read again, in case a newer one
+  // was saved meanwhile (for example, a login in another tab).
+  const loggedIn = !!currentUser;
   useEffect(() => {
-    if (!currentUser) return undefined;
+    if (!loggedIn) return undefined;
 
-    const expiresAt = new Date(localStorage.getItem("snap_expiration")).getTime();
-    const remaining = expiresAt - Date.now();
-    if (!(remaining > 0)) {
-      logout();
-      return undefined;
-    }
-
-    const timer = setTimeout(logout, remaining);
+    let timer;
+    const check = () => {
+      const expiresAt = tokenExpiry();
+      if (expiresAt === null) return endSession("ended");
+      const remaining = expiresAt - Date.now();
+      if (remaining <= 0) return endSession("expired");
+      timer = setTimeout(check, Math.min(remaining, MAX_TIMEOUT));
+    };
+    check();
     return () => clearTimeout(timer);
-  }, [currentUser, logout]);
+  }, [loggedIn]);
 
   return (
     <AuthContext.Provider value={{ currentUser, login, logout, isUpdated }}>
