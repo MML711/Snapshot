@@ -30,16 +30,24 @@ const Input = () => {
 
   // Uploads the image (if any) and waits for its link, then saves the
   // message and both people's chat-list entries in one batch, so they're
-  // saved together or not at all. The input is cleared only once it's saved.
+  // saved together or not at all.
+  //
+  // The box is emptied straight away, so the next message can be typed
+  // while this one is on its way; if sending fails, the text and picture
+  // come back. (Emptying it only after saving wiped whatever was typed in
+  // the meantime.)
   const handleSend = async () => {
     if (!data.chatId || sending) return;
     const message = text.trim();
-    if (!message && !img) return;
+    const file = img;
+    if (!message && !file) return;
 
     setSending(true);
     setError("");
+    setText("");
+    setImg(null);
     try {
-      const imgUrl = img ? await uploadImage(img, "ChatImagePosts") : null;
+      const imgUrl = file ? await uploadImage(file, "ChatImagePosts") : null;
 
       const batch = writeBatch(db);
       batch.update(doc(db, "chats", data.chatId), {
@@ -60,11 +68,11 @@ const Input = () => {
       batch.update(doc(db, "userChats", data.user.uid), lastMessage);
 
       await batch.commit();
-
-      setText("");
-      setImg(null);
     } catch (err) {
       setError(errorMessage(err));
+      // Put back what wasn't sent, unless something new was typed or chosen.
+      setText((current) => current || message);
+      setImg((current) => current || file);
     } finally {
       setSending(false);
     }
