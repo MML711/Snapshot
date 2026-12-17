@@ -4,11 +4,10 @@ import {
   query,
   where,
   getDocs,
-  setDoc,
   doc,
-  updateDoc,
   serverTimestamp,
   getDoc,
+  writeBatch,
 } from "firebase/firestore";
 import { db } from "../../firebase";
 import { FirebaseAuthContext } from "../../context/firebaseAuthContext";
@@ -48,7 +47,8 @@ const Search = () => {
   };
 
   // Opens the chat with this user, creating it first if it doesn't exist:
-  // the chat document, then an entry in each person's chat list.
+  // the chat document and an entry in each person's chat list, saved in one
+  // batch so they're created together or not at all.
   const handleSelect = async () => {
     const combinedId = chatIdOf(firebaseCurrentUser.uid, user.uid);
 
@@ -56,9 +56,10 @@ const Search = () => {
       const res = await getDoc(doc(db, "chats", combinedId));
 
       if (!res.exists()) {
-        await setDoc(doc(db, "chats", combinedId), { messages: [] });
+        const batch = writeBatch(db);
+        batch.set(doc(db, "chats", combinedId), { messages: [] });
 
-        await updateDoc(doc(db, "userChats", firebaseCurrentUser.uid), {
+        batch.update(doc(db, "userChats", firebaseCurrentUser.uid), {
           [combinedId + ".userInfo"]: {
             uid: user.uid,
             displayName: user.displayName,
@@ -70,7 +71,7 @@ const Search = () => {
           },
         });
 
-        await updateDoc(doc(db, "userChats", user.uid), {
+        batch.update(doc(db, "userChats", user.uid), {
           [combinedId + ".userInfo"]: {
             uid: firebaseCurrentUser.uid,
             displayName: firebaseCurrentUser.displayName,
@@ -81,6 +82,8 @@ const Search = () => {
             text: "",
           },
         });
+
+        await batch.commit();
       }
 
       dispatch({ type: "CHANGE_USER", payload: user });

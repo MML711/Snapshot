@@ -4,7 +4,7 @@ import { FirebaseAuthContext } from "../../context/firebaseAuthContext";
 import { ChatContext } from "../../context/chatContext";
 import { db } from "../../firebase";
 import { v4 as uuid } from "uuid";
-import { Timestamp, arrayUnion, doc, serverTimestamp, updateDoc } from "firebase/firestore";
+import { Timestamp, arrayUnion, doc, serverTimestamp, writeBatch } from "firebase/firestore";
 import { IMAGE_ACCEPT, checkImage, uploadImage, useObjectUrl } from "../../utils/images";
 import { errorMessage } from "../../utils/errors";
 
@@ -30,9 +30,9 @@ const Input = () => {
     setImg(problem ? null : file);
   };
 
-  // Uploads the image (if any) and waits for its link, adds the message,
-  // then updates both people's chat lists. The input is cleared only once
-  // the message is saved.
+  // Uploads the image (if any) and waits for its link, then saves the
+  // message and both people's chat-list entries in one batch, so they're
+  // saved together or not at all. The input is cleared only once it's saved.
   const handleSend = async () => {
     if (!data.chatId || sending) return;
     const message = text.trim();
@@ -43,7 +43,8 @@ const Input = () => {
     try {
       const imgUrl = img ? await uploadImage(img, "ChatImagePosts") : null;
 
-      await updateDoc(doc(db, "chats", data.chatId), {
+      const batch = writeBatch(db);
+      batch.update(doc(db, "chats", data.chatId), {
         messages: arrayUnion({
           id: uuid(),
           text: message,
@@ -57,10 +58,10 @@ const Input = () => {
         [data.chatId + ".lastMessage"]: { text: message || "Photo" },
         [data.chatId + ".date"]: serverTimestamp(),
       };
-      await Promise.all([
-        updateDoc(doc(db, "userChats", firebaseCurrentUser.uid), lastMessage),
-        updateDoc(doc(db, "userChats", data.user.uid), lastMessage),
-      ]);
+      batch.update(doc(db, "userChats", firebaseCurrentUser.uid), lastMessage);
+      batch.update(doc(db, "userChats", data.user.uid), lastMessage);
+
+      await batch.commit();
 
       setText("");
       setImg(null);
