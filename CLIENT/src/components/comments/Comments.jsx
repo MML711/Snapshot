@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
 import { avatarOf } from "../../utils/images";
 import { errorMessage } from "../../utils/errors";
+import { COMMENT_MAX } from "../../utils/rules";
 
 const Comments = ({ postId }) => {
   const [desc, setDesc] = useState("");
@@ -66,7 +67,7 @@ const Comments = ({ postId }) => {
           type="text"
           placeholder="write a comment"
           value={desc}
-          maxLength={1000}
+          maxLength={COMMENT_MAX}
           onChange={(e) => {
             setDesc(e.target.value);
           }}

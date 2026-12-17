@@ -7,9 +7,7 @@ import { v4 as uuid } from "uuid";
 import { Timestamp, arrayUnion, doc, serverTimestamp, writeBatch } from "firebase/firestore";
 import { IMAGE_ACCEPT, checkImage, uploadImage, useObjectUrl } from "../../utils/images";
 import { errorMessage } from "../../utils/errors";
-
-// The Firestore rules refuse longer messages.
-const MAX_LENGTH = 5000;
+import { CHAT_MESSAGE_MAX } from "../../utils/rules";
 
 const Input = () => {
   const [text, setText] = useState("");
@@ -87,7 +85,7 @@ const Input = () => {
         type="text"
         placeholder={data.chatId ? "Type something..." : "Pick a chat first"}
         disabled={!data.chatId}
-        maxLength={MAX_LENGTH}
+        maxLength={CHAT_MESSAGE_MAX}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={handleKey}
         value={text}

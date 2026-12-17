@@ -2,6 +2,7 @@ import moment from "moment";
 import { db } from "../connect.js";
 import { HttpError } from "../middleware/errors.js";
 import { toId, toText } from "../validate.js";
+import { COMMENT_MAX } from "../rules.js";
 
 export const getComments = async (req, res) => {
   const postId = toId(req.query.postId, "Post id");
@@ -15,7 +16,7 @@ export const getComments = async (req, res) => {
 };
 
 export const addComment = async (req, res) => {
-  const desc = toText(req.body.desc, "Comment", { max: 1000 });
+  const desc = toText(req.body.desc, "Comment", { max: COMMENT_MAX });
   const postId = toId(req.body.postId, "Post id");
 
   // A postId that doesn't exist fails the foreign key: 404 from the error handler.

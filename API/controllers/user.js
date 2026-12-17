@@ -1,6 +1,7 @@
 import { db } from "../connect.js";
 import { HttpError } from "../middleware/errors.js";
 import { toId, toText, toUrl } from "../validate.js";
+import { CITY_MAX, NAME_MAX, WEBSITE_MAX } from "../rules.js";
 
 // Public profile fields. The email is added only for the profile's owner.
 const PROFILE_COLUMNS =
@@ -22,11 +23,11 @@ export const getUser = async (req, res) => {
 // Fields a user may change, and how each is checked. Only the fields sent are
 // updated, so a missing field never wipes what's saved.
 const EDITABLE = {
-  name: (value) => toText(value, "Name", { max: 100 }),
-  city: (value) => toText(value, "City", { max: 100, optional: true }),
+  name: (value) => toText(value, "Name", { max: NAME_MAX }),
+  city: (value) => toText(value, "City", { max: CITY_MAX, optional: true }),
   website: (value) => {
     const url = toUrl(value, "Website", { optional: true });
-    if (url && url.length > 255) throw new HttpError(400, "Website is too long");
+    if (url && url.length > WEBSITE_MAX) throw new HttpError(400, "Website is too long");
     return url;
   },
   profilePic: (value) =>

@@ -2,6 +2,7 @@ import moment from "moment";
 import { db } from "../connect.js";
 import { HttpError } from "../middleware/errors.js";
 import { toId, toText, toUrl } from "../validate.js";
+import { POST_MAX } from "../rules.js";
 
 const POSTS_WITH_AUTHOR =
   "SELECT p.*, u.id AS userId, u.name, u.profilePic FROM posts AS p JOIN users AS u ON (u.id = p.userId)";
@@ -25,7 +26,7 @@ export const getPosts = async (req, res) => {
 };
 
 export const addPost = async (req, res) => {
-  const desc = toText(req.body.desc, "Post text", { max: 2000, optional: true });
+  const desc = toText(req.body.desc, "Post text", { max: POST_MAX, optional: true });
   const img = toUrl(req.body.img, "Image", { optional: true, httpsOnly: true });
   if (!desc && !img) throw new HttpError(400, "Write something or add an image");
 

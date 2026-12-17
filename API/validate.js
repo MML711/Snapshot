@@ -1,4 +1,5 @@
 import { HttpError } from "./middleware/errors.js";
+import { EMAIL, PASSWORD, USERNAME } from "./rules.js";
 
 // Small input checks shared by the controllers. Each one returns the clean
 // value or throws a 400 with a message the client can show as it is.
@@ -52,26 +53,29 @@ export const toUrl = (value, field, { optional = false, httpsOnly = false } = {}
 };
 
 export const toEmail = (value) => {
-  const email = toText(value, "Email", { max: 255 });
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("Email isn't valid");
+  const email = toText(value, "Email", { max: EMAIL.max });
+  if (!EMAIL.pattern.test(email)) fail("Email isn't valid");
   return email;
 };
 
-// Letters, numbers, dots and underscores. It's also the name people search
-// for in the chat, so it has to be unique and easy to type.
+// See USERNAME in rules.js.
 export const toUsername = (value) => {
-  const username = toText(value, "Username", { min: 3, max: 30 });
-  if (!/^[A-Za-z0-9._]+$/.test(username)) {
+  const username = toText(value, "Username", {
+    min: USERNAME.min,
+    max: USERNAME.max,
+  });
+  if (!USERNAME.pattern.test(username)) {
     fail("Username can only use letters, numbers, dots and underscores");
   }
   return username;
 };
 
-// Not trimmed: spaces are part of a password. bcrypt only reads the first
-// 72 bytes, so longer passwords are refused rather than silently cut.
+// Not trimmed: spaces are part of a password. See PASSWORD in rules.js.
 export const toPassword = (value) => {
   if (typeof value !== "string" || value.length === 0) fail("Password is required");
-  if (value.length < 8) fail("Password must be at least 8 characters");
-  if (Buffer.byteLength(value, "utf8") > 72) fail("Password is too long");
+  if (value.length < PASSWORD.min) {
+    fail(`Password must be at least ${PASSWORD.min} characters`);
+  }
+  if (Buffer.byteLength(value, "utf8") > PASSWORD.maxBytes) fail("Password is too long");
   return value;
 };

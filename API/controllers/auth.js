@@ -9,6 +9,7 @@ import {
   toUrl,
   toUsername,
 } from "../validate.js";
+import { NAME_MAX } from "../rules.js";
 
 // Compared against when no account has the email, so a login for an unknown
 // email takes as long as a wrong password and the timing doesn't reveal which
@@ -21,7 +22,7 @@ export const register = async (req, res) => {
   const username = toUsername(req.body.username);
   const email = toEmail(req.body.email);
   const password = toPassword(req.body.password);
-  const name = toText(req.body.name, "Name", { max: 100 });
+  const name = toText(req.body.name, "Name", { max: NAME_MAX });
   const profilePic = toUrl(req.body.profilePic, "Profile picture", {
     optional: true,
     httpsOnly: true,

@@ -237,6 +237,7 @@ Snapshot/
 │   ├── middleware/         JWT check, login limits and central error handling
 │   ├── routes/             One router per resource
 │   ├── connect.js          MySQL connection pool
+│   ├── rules.js            Length limits and formats, the same as CLIENT/src/utils/rules.js
 │   ├── validate.js         Input checks shared by the controllers
 │   ├── index.js            Entry point: middleware, CORS and routes
 │   ├── schema.sql          Database schema

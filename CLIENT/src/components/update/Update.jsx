@@ -16,6 +16,10 @@ import {
   useObjectUrl,
 } from "../../utils/images";
 import { errorMessage } from "../../utils/errors";
+import { CITY_MAX, NAME_MAX, WEBSITE_MAX } from "../../utils/rules";
+
+// Room for the "https://" that normalizeWebsite may add.
+const WEBSITE_INPUT_MAX = WEBSITE_MAX - "https://".length;
 
 // "example.com" becomes "https://example.com": the API only accepts full links.
 const normalizeWebsite = (value) => {
@@ -140,7 +144,7 @@ const Update = ({ setOpenUpdate, user }) => {
             type="text"
             value={texts.name}
             name="name"
-            maxLength={100}
+            maxLength={NAME_MAX}
             onChange={handleChange}
           />
           <label htmlFor="update-city">Country / City</label>
@@ -149,7 +153,7 @@ const Update = ({ setOpenUpdate, user }) => {
             type="text"
             name="city"
             value={texts.city}
-            maxLength={100}
+            maxLength={CITY_MAX}
             onChange={handleChange}
           />
           <label htmlFor="update-website">Website</label>
@@ -159,7 +163,7 @@ const Update = ({ setOpenUpdate, user }) => {
             name="website"
             placeholder="example.com"
             value={texts.website}
-            maxLength={240}
+            maxLength={WEBSITE_INPUT_MAX}
             onChange={handleChange}
           />
           {error && (

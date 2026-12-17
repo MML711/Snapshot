@@ -14,6 +14,7 @@ import {
   useObjectUrl,
 } from "../../utils/images";
 import { errorMessage } from "../../utils/errors";
+import { POST_MAX } from "../../utils/rules";
 
 const Share = () => {
   const [file, setFile] = useState(null);
@@ -65,7 +66,7 @@ const Share = () => {
             <input
               type="text"
               placeholder={`What's on your mind ${currentUser.name}?`}
-              maxLength={2000}
+              maxLength={POST_MAX}
               onChange={(e) => {
                 setDesc(e.target.value);
               }}

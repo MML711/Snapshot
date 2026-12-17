@@ -19,17 +19,23 @@ import {
   uploadImage,
   useObjectUrl,
 } from "../../utils/images";
+import { EMAIL, NAME_MAX, PASSWORD, USERNAME } from "../../utils/rules";
 
-// The same rules as the API (API/validate.js), checked here first so the
+// The same rules as the API (utils/rules.js), checked here first so the
 // user gets an answer before anything is created.
 const validate = ({ username, email, password, name }) => {
-  if (!/^[A-Za-z0-9._]{3,30}$/.test(username.trim())) {
-    return "Username must be 3 to 30 letters, numbers, dots or underscores";
+  const user = username.trim();
+  if (
+    user.length < USERNAME.min ||
+    user.length > USERNAME.max ||
+    !USERNAME.pattern.test(user)
+  ) {
+    return `Username must be ${USERNAME.min} to ${USERNAME.max} letters, numbers, dots or underscores`;
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-    return "Email isn't valid";
+  if (!EMAIL.pattern.test(email.trim())) return "Email isn't valid";
+  if (password.length < PASSWORD.min) {
+    return `Password must be at least ${PASSWORD.min} characters`;
   }
-  if (password.length < 8) return "Password must be at least 8 characters";
   if (!name.trim()) return "Name is required";
   return null;
 };
@@ -139,6 +145,7 @@ const Register = () => {
               placeholder="Username"
               name="username"
               autoComplete="username"
+              maxLength={USERNAME.max}
               value={inputs.username}
               onChange={handleChange}
             />
@@ -147,12 +154,13 @@ const Register = () => {
               placeholder="Email"
               name="email"
               autoComplete="email"
+              maxLength={EMAIL.max}
               value={inputs.email}
               onChange={handleChange}
             />
             <input
               type="password"
-              placeholder="Password (at least 8 characters)"
+              placeholder={`Password (at least ${PASSWORD.min} characters)`}
               name="password"
               autoComplete="new-password"
               value={inputs.password}
@@ -163,6 +171,7 @@ const Register = () => {
               placeholder="Name"
               name="name"
               autoComplete="name"
+              maxLength={NAME_MAX}
               value={inputs.name}
               onChange={handleChange}
             />
