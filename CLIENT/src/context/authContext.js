@@ -1,6 +1,5 @@
 import { createContext, useCallback, useEffect, useState } from "react";
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
-import axios from "axios";
 import { auth } from "../firebase";
 import { makeRequest } from "../axios";
 import { ensureChatProfile } from "../utils/chatProfile";
@@ -16,10 +15,7 @@ export const AuthContextProvider = ({ children }) => {
   // Logs in to the API (posts, profiles) and to Firebase (chat). Nothing is
   // saved unless both succeed, so the app never runs half logged in.
   const login = useCallback(async ({ email, password }) => {
-    const res = await axios.post(
-      `${process.env.REACT_APP_SERVER_URL}/api/auth/login`,
-      { email, password }
-    );
+    const res = await makeRequest.post("/auth/login", { email, password });
     const { user: firebaseUser } = await signInWithEmailAndPassword(
       auth,
       email,

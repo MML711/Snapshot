@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import "./register.scss";
 import { useState } from "react";
-import axios from "axios";
+import { makeRequest } from "../../axios";
 import Add from "../../assets/Img/addAvatar.png";
 import AddPic from "../../assets/Img/addPicture.png";
 import {
@@ -95,7 +95,7 @@ const Register = () => {
           ? await uploadImage(coverPic, "CoverPicture")
           : null;
 
-        await axios.post(`${process.env.REACT_APP_SERVER_URL}/api/auth/register`, {
+        await makeRequest.post("/auth/register", {
           username,
           email,
           password: inputs.password,
