@@ -2,6 +2,7 @@ import Post from "../post/Post";
 import "./posts.scss";
 import { useQuery } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
+import { errorMessage } from "../../utils/errors";
 
 const Posts = ({ userId }) => {
   // //TEMPORARY
@@ -37,7 +38,7 @@ const Posts = ({ userId }) => {
   return (
     <div className="posts">
       {error ? (
-        "Something went wrong"
+        <h3 role="alert">Couldn't load posts. {errorMessage(error)}</h3>
       ) : isLoading ? (
         "Loading..."
       ) : data.length === 0 ? (
