@@ -37,7 +37,7 @@ const Update = ({ setOpenUpdate, user }) => {
 
   const profilePreview = useObjectUrl(profile);
   const coverPreview = useObjectUrl(cover);
-  const { isUpdated } = useContext(AuthContext);
+  const { refreshUser } = useContext(AuthContext);
   const queryClient = useQueryClient();
 
   const handleChange = (e) => {
@@ -88,7 +88,7 @@ const Update = ({ setOpenUpdate, user }) => {
         }
       }
 
-      await isUpdated(user.id);
+      await refreshUser(user.id);
       queryClient.invalidateQueries(["user", user.id]);
       queryClient.invalidateQueries(["posts"]);
       queryClient.invalidateQueries(["comments"]);

@@ -49,10 +49,29 @@ export const AuthContextProvider = ({ children }) => {
     await Promise.allSettled([signOut(auth), makeRequest.post("/auth/logout")]);
   }, []);
 
-  const isUpdated = useCallback(async (id) => {
+  // Reloads your own profile from the API, so the name and pictures shown
+  // match what's saved. Edit Profile calls it after saving.
+  const refreshUser = useCallback(async (id) => {
     const res = await makeRequest.get("/users/find/" + id);
     setCurrentUser(res.data);
   }, []);
+
+  // Once per visit, instead of trusting the copy saved at login, which may
+  // be days old or changed in another browser. If it fails, the saved copy
+  // stays; a 401 ends the session (see axios.js). An answer that arrives
+  // after logging out is ignored.
+  const userId = currentUser?.id;
+  useEffect(() => {
+    if (!userId) return undefined;
+    let current = true;
+    makeRequest
+      .get("/users/find/" + userId)
+      .then((res) => current && setCurrentUser(res.data))
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [userId]);
 
   useEffect(() => {
     if (currentUser) localStorage.setItem("user", JSON.stringify(currentUser));
@@ -78,7 +97,7 @@ export const AuthContextProvider = ({ children }) => {
   }, [loggedIn]);
 
   return (
-    <AuthContext.Provider value={{ currentUser, login, logout, isUpdated }}>
+    <AuthContext.Provider value={{ currentUser, login, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );
