@@ -1,6 +1,8 @@
+@import "../../style.scss";
+
 // rgb(193, 190, 255)
 .login {
-  height: 100vh;
+  min-height: 100vh;
   background-color: rgb(106, 116, 136);
   display: flex;
   align-items: center;
@@ -8,6 +10,7 @@
 
   .card {
     width: 55%;
+    min-width: 860px;
     display: flex;
     background-color: white;
     border-radius: 10px;
@@ -96,6 +99,49 @@
           opacity: 0.6;
           cursor: wait;
         }
+      }
+    }
+  }
+
+  // Tablets and phones: one column, the form first and the photo as a short
+  // band below it. Side by side, the big heading needs about 430px, so below
+  // this width it pushed the form out of the card.
+  @include tablet {
+    padding: 20px 0;
+    box-sizing: border-box;
+
+    .card {
+      width: 90%;
+      max-width: 520px;
+      min-width: 0;
+      min-height: auto;
+      flex-direction: column;
+
+      .right {
+        order: 1;
+        padding: 40px;
+        gap: 30px;
+      }
+
+      .left {
+        order: 2;
+        padding: 30px 40px;
+        gap: 15px;
+
+        h1,
+        p {
+          display: none;
+        }
+      }
+    }
+  }
+
+  @include mobile {
+    .card {
+      .right,
+      .left {
+        padding-left: 24px;
+        padding-right: 24px;
       }
     }
   }
