@@ -11,10 +11,19 @@ const MAX_TIMEOUT = 2 ** 31 - 1;
 
 export const AuthContext = createContext();
 
+// Logged in means a token and a user are both saved. A user left behind
+// without a token, by a session that ended, doesn't count.
+const savedUser = () => {
+  if (!localStorage.getItem("accessToken")) return null;
+  try {
+    return JSON.parse(localStorage.getItem("user"));
+  } catch {
+    return null;
+  }
+};
+
 export const AuthContextProvider = ({ children }) => {
-  const [currentUser, setCurrentUser] = useState(
-    JSON.parse(localStorage.getItem("user")) || null
-  );
+  const [currentUser, setCurrentUser] = useState(savedUser);
 
   // Logs in to the API (posts, profiles) and to Firebase (chat). Nothing is
   // saved unless both succeed, so the app never runs half logged in.
@@ -76,8 +85,14 @@ export const AuthContextProvider = ({ children }) => {
     };
   }, [userId]);
 
+  // Keeps the saved copy in step, but never writes it back once the session
+  // has ended (the token is gone). Before, a user written back after
+  // endSession counted as logged in on the login page, which ended the
+  // session again: an endless reload in development.
   useEffect(() => {
-    if (currentUser) localStorage.setItem("user", JSON.stringify(currentUser));
+    if (currentUser && localStorage.getItem("accessToken")) {
+      localStorage.setItem("user", JSON.stringify(currentUser));
+    }
   }, [currentUser]);
 
   // End the session when the token expires, at the time the token itself
