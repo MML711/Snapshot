@@ -6,7 +6,6 @@ import { clearSession } from "./utils/session";
 // The API client for everything except login and register.
 export const makeRequest = axios.create({
   baseURL: `${process.env.REACT_APP_SERVER_URL}/api/`,
-  withCredentials: true,
 });
 
 // Adds the token saved at login to every request, read fresh each time so a

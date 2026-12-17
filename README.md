@@ -99,7 +99,7 @@ Then open `API/.env` and fill it in:
 | Variable             | Description | Example |
 | -------------------- | ----------- | ------- |
 | `PORT`               | Port the API listens on | `7000` |
-| `CLIENT_URL`         | Origin of the React client, for CORS. No trailing slash. | `http://localhost:3000` |
+| `CLIENT_URL`         | Origin of the React client, the only site allowed to call the API from a browser (CORS). No trailing slash. If it's missing, no site is allowed. | `http://localhost:3000` |
 | `JWT_SECRET_KEY`     | Secret used to sign tokens. Any long random string. | see below |
 | `MYSQL_HOST`         | MySQL host | `localhost` |
 | `MYSQL_USER`         | MySQL user | `root` |

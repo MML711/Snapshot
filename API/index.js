@@ -19,26 +19,25 @@ const PORT = process.env.PORT || 7000;
 
 app.set("trust proxy", 1);
 
-app.use((req, res, next) => {
-  res.header("Access-Control-Allow-Origin", `${process.env.CLIENT_URL}`);
-  res.header("Access-Control-Allow-Credentials", true);
-  res.header(
-    "Access-Control-Allow-Headers",
-    "Origin, X-Requested-With, Content-Type, Accept, Authorization, accessToken"
-  );
-  next();
-});
+const CLIENT_URL = process.env.CLIENT_URL;
+if (!CLIENT_URL) {
+  console.warn("CLIENT_URL isn't set, so browsers can't call the API. See .env.example.");
+}
 
-// middleware to acces req.body
-app.use(express.json());
-
+// Lets the React app, and only the React app, call the API from the
+// browser. Without CLIENT_URL no site may: an undefined origin would make
+// the cors package allow every site. The token travels in a header, not a
+// cookie, so no credentials are needed.
 app.use(
   cors({
-    origin: `${process.env.CLIENT_URL}`,
-    credentials: true,
-    allowedHeaders: `Origin,X-Requested-With,Content-Type,Accept,Authorization,accessToken`,
+    origin: CLIENT_URL || false,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "accessToken"],
   })
 );
+
+// Parses JSON bodies into req.body.
+app.use(express.json());
 
 app.use(cookieParser());
 
