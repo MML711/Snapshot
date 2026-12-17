@@ -57,7 +57,7 @@ Each part of the system does the job it is best at:
 
 ### How authentication works
 
-1. The user logs in with email and password; the API checks the password against the bcrypt hash in MySQL.
+1. The user logs in with email and password; the API checks the password against the bcrypt hash in MySQL. Failed logins are limited ([API/middleware/rateLimits.js](API/middleware/rateLimits.js)): after 10 for one account, or 50 from one address, within 15 minutes, the API answers 429 until the time is up. Successful logins don't count.
 2. The API returns a JWT signed with `JWT_SECRET_KEY`, valid for 15 hours.
 3. The client stores the token, and an Axios interceptor ([CLIENT/src/axios.js](CLIENT/src/axios.js)) attaches it to every request in an `accessToken` header.
 4. One middleware ([API/middleware/auth.js](API/middleware/auth.js)) verifies the token on every route except register and login. Handlers take the user's ID from the token, never from the request, so users can only edit or delete their own content.
@@ -105,6 +105,7 @@ Then open `API/.env` and fill it in:
 | `MYSQL_USER`         | MySQL user | `root` |
 | `MYSQL_PASSWORD`     | That user's password | |
 | `MYSQL_DATABASE`     | Database name | `snapshot` |
+| `TRUST_PROXY`        | Hosting only: the number of proxies in front of the API (usually `1`), so login limits count each visitor's own address. Leave it unset locally. | `1` |
 | `NODE_ENV`           | Set to `production` to connect with `MYSQL_DATABASE_URL` instead | |
 | `MYSQL_DATABASE_URL` | Production only: full connection URL | `mysql://user:pass@host:3306/snapshot` |
 
@@ -208,6 +209,7 @@ Errors come back as a JSON string with a status code the client can act on:
 | `403` | Deleting someone else's post, comment or story |
 | `404` | The user, post, comment or story doesn't exist |
 | `409` | A taken username or email, or liking or following twice |
+| `429` | Too many failed logins: 10 for one account, or 50 from one address, within 15 minutes |
 | `500` | Anything unexpected. Details are logged on the server, never sent to the browser |
 
 ## Database
@@ -232,7 +234,7 @@ The full definition, with constraints and indexes, is in [API/schema.sql](API/sc
 Snapshot/
 ├── API/                    Express REST API
 │   ├── controllers/        Request handlers and SQL queries
-│   ├── middleware/         JWT check and central error handling
+│   ├── middleware/         JWT check, login limits and central error handling
 │   ├── routes/             One router per resource
 │   ├── connect.js          MySQL connection pool
 │   ├── validate.js         Input checks shared by the controllers
