@@ -186,6 +186,21 @@
             color: white;
           }
 
+          // Why a delete failed, across the top of the story.
+          .storyError {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            margin: 0;
+            padding: 4px 6px;
+            border-radius: 10px 10px 0 0;
+            background-color: #b3261e;
+            color: white;
+            font-size: 12px;
+            z-index: 1;
+          }
+
           span {
             position: absolute;
             bottom: 10px;

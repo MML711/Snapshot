@@ -64,6 +64,7 @@ const Post = ({ post }) => {
   };
 
   const handleDelete = () => {
+    if (!window.confirm("Delete this post? This can't be undone.")) return;
     deleteMutation.mutate(post.id);
   };
 
