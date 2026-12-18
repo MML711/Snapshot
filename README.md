@@ -17,7 +17,8 @@ Snapshot is built with a **React** front end, a **Node.js/Express** REST API bac
 - **Follow system**: follow and unfollow people, get "Suggestions for you", and see everyone you follow on the Friends page.
 - **Gallery**: every image a user has shared in posts and stories, in one grid.
 - **Real-time chat**: one-to-one conversations with text and image messages that update live.
-- **Dark mode**, remembered between visits, and a collapsible sidebar.
+- **Dark mode**, remembered between visits.
+- **Works on any screen**: a sidebar on computers that folds to icons on tablets, and a tab bar on phones.
 
 ## Tech stack
 

@@ -7,13 +7,14 @@ import {
   Navigate,
   Outlet,
   RouterProvider,
+  useLocation,
 } from "react-router-dom";
 import NavBar from "./components/navBar/NavBar";
 import LeftBar from "./components/leftBar/LeftBar";
 import RightBar from "./components/rightBar/RightBar";
 import "./style.scss";
 import "./global.scss";
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { DarkModeContext } from "./context/darkModeContext";
 import { AuthContext } from "./context/authContext";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -27,21 +28,26 @@ import Friends from "./pages/friends/Friends";
 // router and layout, and React rebuilt the whole page: open dialogs closed,
 // typed text was lost and every list loaded again.
 
-// The frame around every page for logged-in users: top bar, menus, and the
-// page itself in the middle.
+// The frame around every page for logged-in users: the menu on the left, the
+// page, and suggestions and recent chats on the right. Phones get a top bar
+// and a tab bar instead of the menu. The Messages page fills the screen
+// beside a folded menu, with no column on the right.
 const Layout = () => {
   const { darkMode } = useContext(DarkModeContext);
-  const [side, setSide] = useState(false);
+  const page = useLocation().pathname.split("/")[1] || "home";
+  const onChat = page === "chat";
 
   return (
     <div className={`theme-${darkMode ? "dark" : "light"}`}>
-      <NavBar toggleSide={() => setSide((open) => !open)} />
-      <div style={{ display: "flex" }}>
-        <LeftBar side={side} />
-        <div className="page" style={{ flex: 6 }}>
-          <Outlet />
-        </div>
-        <RightBar />
+      <div className={`app on-${page}`}>
+        <NavBar />
+        <LeftBar compact={onChat} />
+        <main className="main">
+          <div className="page">
+            <Outlet />
+          </div>
+          {!onChat && <RightBar />}
+        </main>
       </div>
     </div>
   );

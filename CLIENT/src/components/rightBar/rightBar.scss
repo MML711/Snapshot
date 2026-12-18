@@ -2,21 +2,17 @@
 
 .rightBar {
   @include themify($themes) {
-    flex: 3;
+    width: 318px;
+    flex-shrink: 0;
     position: sticky;
-    top: 70px;
-    height: calc(100vh - 70px);
-    background-color: themed(bgSoft);
+    top: 24px;
+    max-height: calc(100vh - 48px);
 
-    @include mobile {
-      display: none;
-    }
-    @include tablet {
+    @include laptop {
       display: none;
     }
 
     .container {
-      padding: 20px;
       height: 100%;
       box-sizing: border-box;
 

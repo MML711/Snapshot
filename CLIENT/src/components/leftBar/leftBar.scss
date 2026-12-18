@@ -1,123 +1,299 @@
 @import "../../style.scss";
 
+// Folded to icons: on tablets, and on the Messages page so the conversation
+// gets the room. The names stay for screen readers, and show as tooltips.
+@mixin folded {
+  width: 84px;
+  padding: 22px 14px 18px;
+  align-items: center;
+
+  .appLogo {
+    padding: 0 0 22px;
+
+    .word {
+      @include visually-hidden;
+    }
+  }
+
+  .label {
+    @include visually-hidden;
+  }
+
+  .item,
+  .newPost,
+  .darkMode {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .newPost {
+    margin: 14px 0 0;
+  }
+
+  .switch,
+  .me img,
+  .me .names {
+    display: none;
+  }
+
+  .me {
+    border: 0;
+    padding: 0;
+
+    .logout {
+      width: 48px;
+      height: 48px;
+    }
+  }
+}
+
 .leftBar {
   @include themify($themes) {
-    width: 220px;
     position: sticky;
-    top: 70px;
-    height: calc(100vh - 70px);
+    top: 0;
+    height: 100vh;
+    width: 264px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 16px 18px;
     overflow-y: auto;
     background-color: themed(bg);
-    color: themed(textColor);
-    transition: width 0.5s ease-out;
-
-    @include tablet {
-      width: 156px;
-    }
+    border-right: 1px solid themed(border);
+    color: themed(textColorSoft);
 
     &::-webkit-scrollbar {
       display: none;
     }
 
-    // Folded by the menu button in the top bar: icons only.
-    &.off {
-      width: 72px;
+    .appLogo {
+      padding: 0 10px 22px;
+    }
 
-      span {
-        @include visually-hidden;
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 46px;
+      padding: 0 12px;
+      border-radius: 12px;
+      color: inherit;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+
+      &:hover {
+        background-color: themed(surface);
+        color: themed(textColor);
+      }
+
+      &.active {
+        background-color: themed(brandSoft);
+        color: themed(brandText);
+        font-weight: 700;
+      }
+
+      img {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        object-fit: cover;
       }
     }
 
-    .container {
-      padding: 20px;
+    .newPost {
+      @include bare-button;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 46px;
+      margin: 14px 4px 0;
+      border-radius: 14px;
+      background-color: $brand;
+      color: white;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 6px 16px rgba(82, 113, 255, 0.28);
 
-      .menu {
+      &:hover {
+        background-color: #4361f5;
+      }
+    }
+
+    .darkMode {
+      @include bare-button;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 46px;
+      padding: 0 12px;
+      margin-top: auto;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 15px;
+      text-align: left;
+
+      &:hover {
+        background-color: themed(surface);
+        color: themed(textColor);
+      }
+
+      .label {
+        flex: 1;
+      }
+    }
+
+    .switch {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      background-color: themed(border);
+      transition: background-color 0.2s;
+
+      &::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background-color: white;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        transition: left 0.2s;
+      }
+    }
+
+    .darkMode[aria-checked="true"] .switch {
+      background-color: $brand;
+
+      &::after {
+        left: 19px;
+      }
+    }
+
+    .me {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid themed(border);
+      border-radius: 14px;
+
+      img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      .names {
+        flex: 1;
+        min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: 20px;
+        line-height: 1.3;
+      }
 
-        .user {
-          display: flex;
-          align-items: center;
-          gap: 10px;
+      .name,
+      .username {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
 
-          &:hover,
-          &:focus {
-            background-color: themed(foc);
-          }
+      .name {
+        color: themed(textColor);
+        font-weight: 700;
+        font-size: 14px;
+      }
 
-          img {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            object-fit: cover;
-          }
-          span {
-            font-size: 14px;
-          }
-        }
+      .username {
+        font-size: 12.5px;
+      }
 
-        .item {
-          display: flex;
-          align-items: center;
-          gap: 10px;
+      .logout {
+        @include icon-button;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
 
-          &:hover,
-          &:focus {
-            background-color: themed(foc);
-          }
-
-          img {
-            width: 30px;
-          }
-          span {
-            font-size: 14px;
-          }
+        &:hover {
+          background-color: themed(surface);
+          color: themed(danger);
         }
       }
     }
 
-    // Phones: a bar along the bottom of the screen, icons only. (Before, a
-    // column of icons took 72px of a 390px screen, and on the profile page
-    // it was hidden altogether.) The menu button is hidden on phones, so
-    // the folded state doesn't apply.
+    &.compact {
+      @include folded;
+    }
+
+    @include tablet {
+      @include folded;
+    }
+
+    // Phones: the tab bar along the bottom, with the pages only. Dark mode
+    // and Log out are in the top bar, and the box for new posts is at the top
+    // of the home page.
     @include phone {
-      &,
-      &.off {
-        position: fixed;
-        top: auto;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        z-index: 10;
-        width: auto;
-        height: 60px;
-        overflow: visible;
-        border-top: 1px solid themed(border);
-        transition: none;
+      position: fixed;
+      top: auto;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      width: auto;
+      height: 64px;
+      padding: 0 8px;
+      align-items: stretch;
+      overflow: visible;
+      border-right: 0;
+      border-top: 1px solid themed(border);
+
+      .appLogo,
+      .newPost,
+      .darkMode,
+      .me {
+        display: none;
       }
 
-      .container {
+      .menu {
         height: 100%;
-        padding: 0 10px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-around;
+        gap: 0;
+      }
 
-        .menu {
-          height: 100%;
-          flex-direction: row;
-          align-items: center;
-          justify-content: space-around;
-          gap: 0;
+      .item {
+        width: 52px;
+        height: 44px;
+        border-radius: 14px;
+      }
 
-          .user,
-          .item {
-            padding: 8px;
-            border-radius: 8px;
-          }
+      .item img {
+        width: 28px;
+        height: 28px;
+      }
 
-          span {
-            @include visually-hidden;
-          }
-        }
+      .item.active img {
+        outline: 2px solid $brand;
+        outline-offset: 1px;
       }
     }
   }

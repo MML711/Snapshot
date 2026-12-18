@@ -19,15 +19,15 @@
 .chathome {
   @include themify($themes) {
     background-color: themed(bgSoft);
-    height: calc(100vh - 70px);
+    height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
 
-    // Phones: the screen less the top bar and the menu bar along the
-    // bottom, so the message box isn't hidden behind the menu.
+    // Phones: the screen less the top bar and the tab bar along the bottom,
+    // so the message box isn't hidden behind the tab bar.
     @include phone {
-      height: calc(100vh - 130px);
+      height: calc(100vh - 122px);
     }
 
     .container {

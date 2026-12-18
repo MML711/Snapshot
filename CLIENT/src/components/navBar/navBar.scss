@@ -1,63 +1,41 @@
 @import "../../style.scss";
 
 .navBar {
-  @include themify($themes) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 20px;
-    height: 50px;
-    border-bottom: 1px solid themed(border);
-    position: sticky;
-    top: 0;
-    background-color: themed(bg);
-    color: themed(textColor);
-    z-index: 10;
+  display: none;
 
-    .left {
+  @include phone {
+    @include themify($themes) {
       display: flex;
       align-items: center;
-      gap: 30px;
+      gap: 4px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      height: 58px;
+      padding: 0 10px 0 16px;
+      box-sizing: border-box;
+      background-color: themed(bg);
+      border-bottom: 1px solid themed(border);
+      color: themed(textColorSoft);
 
-      @include phone {
-        gap: 20px;
+      .appLogo {
+        margin-right: auto;
+        font-size: 19px;
+
+        .mark {
+          width: 30px;
+          height: 30px;
+          border-radius: 9px;
+        }
       }
 
-      span {
-        font-weight: bold;
-        font-size: 20px;
-        color: themed(logo);
-      }
-
-      .button {
-        cursor: pointer;
-      }
-    }
-
-    .right {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-
-      // Log out is shown at every width. It used to be hidden below 961px,
-      // and the whole right side below 451px, which left tablets and phones
-      // with no way to log out.
       button {
-        width: 72px;
-        padding: 10px;
-        border: none;
-        background-color: rgb(185, 18, 52);
-        color: white;
-        font-weight: bold;
-        cursor: pointer;
-      }
-    }
+        @include icon-button;
 
-    // Phones have the menu bar along the bottom instead of the left menu.
-    @include phone {
-      .menuToggle,
-      .notOnPhones {
-        display: none;
+        &:hover {
+          background-color: themed(surface);
+          color: themed(textColor);
+        }
       }
     }
   }

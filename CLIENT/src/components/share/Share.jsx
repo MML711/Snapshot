@@ -1,6 +1,7 @@
 import "./share.scss";
 import Image from "../../assets/img.png";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { AuthContext } from "../../context/authContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
@@ -23,6 +24,16 @@ const Share = () => {
   const preview = useObjectUrl(file);
   const { currentUser } = useContext(AuthContext);
   const queryClient = useQueryClient();
+
+  // "New post" in the menu comes here with a fresh `compose` each click:
+  // bring the box into view and put the cursor in it.
+  const input = useRef(null);
+  const compose = useLocation().state?.compose;
+  useEffect(() => {
+    if (!compose) return;
+    window.scrollTo({ top: 0 });
+    input.current?.focus();
+  }, [compose]);
 
   const handleFile = (e) => {
     const chosen = e.target.files[0];
@@ -62,6 +73,7 @@ const Share = () => {
           <div className="left">
             <img src={avatarOf(currentUser.profilePic)} alt="" />
             <input
+              ref={input}
               type="text"
               placeholder={`What's on your mind ${currentUser.name}?`}
               maxLength={POST_MAX}

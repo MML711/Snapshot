@@ -1,18 +1,13 @@
 @import "../../style.scss";
 
+// The feed: stories, the box for new posts, then the posts. The frame
+// (global.scss) gives it its width and the space around it.
 .home {
-  @include themify($themes) {
-    background-color: themed(bgSoft);
-    padding: 30px;
-    min-height: 100vh;
-    // transition: all 0.5s ease-out;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 
-    @include mobile {
-      padding: 10px;
-    }
-
-    @include tablet {
-      padding: 20px;
-    }
+  @include phone {
+    gap: 12px;
   }
 }

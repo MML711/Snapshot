@@ -1,23 +1,39 @@
+// The brand blue, the same in both themes where it's a fill (buttons, your
+// own chat messages).
+$brand: #5271ff;
+$brand-gradient: linear-gradient(135deg, #5271ff 0%, #7b61ff 100%);
+
+// bg: cards and bars. bgSoft: the page behind them. surface: inputs and
+// hovers. textColorSoft: secondary text; faint: times and placeholders.
+// brandText/brandSoft: the current menu item and other light-blue accents.
 $themes: (
   light: (
-    textColor: #000,
-    bg: white,
-    logo: darkblue,
-    bgSoft: #f6f3f3,
-    textColorSoft: #555,
-    border: lightgray,
-    foc: #a8a8a8,
+    textColor: #0f1729,
+    bg: #ffffff,
+    bgSoft: #f4f5f8,
+    surface: #f2f4f7,
+    textColorSoft: #667085,
+    faint: #98a2b3,
+    border: #e7e9ef,
+    brandText: #3d5cf5,
+    brandSoft: #eef1ff,
     danger: #d93025,
+    heart: #f43f5e,
+    shadow: (0 1px 2px rgba(15, 23, 41, 0.04), 0 2px 8px rgba(15, 23, 41, 0.04)),
   ),
   dark: (
-    textColor: whitesmoke,
-    bg: #222,
-    logo: white,
-    bgSoft: #333,
-    textColorSoft: lightgray,
-    border: #444,
-    foc: #8e8e8e,
+    textColor: #eceef3,
+    bg: #161920,
+    bgSoft: #0d0f14,
+    surface: #1f232c,
+    textColorSoft: #9aa2b3,
+    faint: #6b7385,
+    border: #262a34,
+    brandText: #8497ff,
+    brandSoft: rgba(111, 134, 255, 0.15),
     danger: #ff8a80,
+    heart: #fb6f86,
+    shadow: none,
   ),
 );
 
@@ -55,8 +71,15 @@ $themes: (
     @content;
   }
 }
+// Where the left menu folds to icons.
 @mixin tablet {
   @media (max-width: 960px) {
+    @content;
+  }
+}
+// Where the column beside the feed (suggestions, recent chats) is hidden.
+@mixin laptop {
+  @media (max-width: 1199px) {
     @content;
   }
 }
@@ -70,4 +93,25 @@ $themes: (
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+// A button with the browser's own look taken off.
+@mixin bare-button {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+// A round-cornered square button holding one icon.
+@mixin icon-button {
+  @include bare-button;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
 }
