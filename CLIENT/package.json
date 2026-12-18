@@ -11,6 +11,7 @@
   "engines": {
     "node": ">=22"
   },
+  "license": "MIT",
   "dependencies": {
     "@emotion/react": "^11.10.8",
     "@emotion/styled": "^11.10.8",

@@ -267,6 +267,12 @@ Snapshot/
 | `ER_BAD_DB_ERROR` | The database does not exist yet: run `npm run db:setup` in `API` (step 3). |
 | `ECONNREFUSED` on port 3306 | The MySQL server is not running. |
 
+## Credits and license
+
+Snapshot began as two [Lama Dev](https://github.com/safak) YouTube tutorials, built by following along: a social media app (React, Express, MySQL) and a real-time chat (React, Firebase). They were combined into one app, then reworked with bug and security fixes and a simpler setup.
+
+Released under the [MIT License](LICENSE). Lama Dev publishes the tutorial code without a license, so the MIT License covers the changes and additions made in this repository, not the parts that come from the tutorials.
+
 ## Author
 
 **MML711** · [GitHub](https://github.com/MML711)
