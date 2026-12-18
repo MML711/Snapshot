@@ -138,7 +138,7 @@ const Register = () => {
     <div className="register">
       <div className="card">
         <div className="left">
-          <h1>Register</h1>
+          <h1>Create an account</h1>
           <form onSubmit={handleSubmit} noValidate>
             <input
               type="text"
@@ -209,19 +209,19 @@ const Register = () => {
               </span>
             )}
             <button type="submit" disabled={loading}>
-              {loading ? "Creating your account..." : "Register"}
+              {loading ? "Creating your account..." : "Create account"}
             </button>
           </form>
         </div>
         <div className="right">
           <h1>Hello There.</h1>
           <p>
-            Lorem, ipsum dolor sit amet consectetur adipisicing elit. Nam
-            eveniet nostrum non omnis mollitia nulla nobis similique nisi autem.
+            Make an account to start posting, follow people and chat with
+            them. The pictures are optional: you can add them later.
           </p>
-          <span>Do you have an account?</span>
+          <span>Already have an account?</span>
           <Link to="/login">
-            <button>Login</button>
+            <button>Log in</button>
           </Link>
         </div>
       </div>

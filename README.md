@@ -175,7 +175,7 @@ Running it again resets their profiles, posts, comments, likes, follows and stor
 
 How it works ([API/db/seed.js](API/db/seed.js)):
 
-- Each account needs a MySQL row, a Firebase account and Firestore documents for the chat, like one made on the Register page. The script signs in to Firebase as each person, with the settings in `CLIENT/src/firebaseConfig.json`, and creates their Firebase account the first time. The security rules apply to it exactly as to the app, so it needs no admin key.
+- Each account needs a MySQL row, a Firebase account and Firestore documents for the chat, like one made on the sign-up page. The script signs in to Firebase as each person, with the settings in `CLIENT/src/firebaseConfig.json`, and creates their Firebase account the first time. The security rules apply to it exactly as to the app, so it needs no admin key.
 - It uploads the pictures once, writes the chats, then writes MySQL in one transaction.
 - It never changes other accounts. If resetting would delete another account's comment or like on a demo post, it stops without changing anything.
 - Chat messages can't be deleted under the rules, so each demo conversation is added only once, and a chat with other messages in it is left alone.
@@ -184,7 +184,7 @@ The pictures are free Unsplash photos and public-domain illustrations; see [API/
 
 ### 7. Create an account
 
-Sign up on the **Register** page rather than inserting users into MySQL by hand: registration also creates the Firebase account that chat relies on. Register a second account in another browser (or a private window) to try following, comments and chat between two users.
+Sign up on the **Create an account** page (`/register`) rather than inserting users into MySQL by hand: signing up also creates the Firebase account that chat relies on. Create a second account in another browser (or a private window) to try following, comments and chat between two users.
 
 ### Using your own Firebase project
 

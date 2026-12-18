@@ -60,16 +60,16 @@ const Login = () => {
         <div className="left">
           <h1>Hello There.</h1>
           <p>
-            Lorem, ipsum dolor sit amet consectetur adipisicing elit. Nam
-            eveniet nostrum non omnis mollitia nulla nobis similique nisi autem.
+            Post photos, share stories, follow your friends and chat with
+            them in real time.
           </p>
-          <span>Don't have an account?</span>
+          <span>New to Snapshot?</span>
           <Link to="/register">
-            <button>Register</button>
+            <button>Create an account</button>
           </Link>
         </div>
         <div className="right">
-          <h1>Login</h1>
+          <h1>Log in</h1>
           <form onSubmit={handleLogin} noValidate>
             <input
               type="email"
@@ -98,7 +98,7 @@ const Login = () => {
               </span>
             )}
             <button type="submit" disabled={loading}>
-              {loading ? "Logging in..." : "Login"}
+              {loading ? "Logging in..." : "Log in"}
             </button>
           </form>
         </div>
