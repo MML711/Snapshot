@@ -151,13 +151,44 @@ npm start
 
 The app opens at [http://localhost:3000](http://localhost:3000).
 
-### 6. Create an account
+### 6. Add demo data (optional)
+
+To try Snapshot with people and posts already in it, fill it with demo data:
+
+```bash
+cd API
+npm run db:seed
+```
+
+This creates six made-up people who follow each other, post, comment, like, share stories and chat. Log in as any of them with the password `snapshot-demo`:
+
+| Name | Email |
+| ---- | ----- |
+| Maya Torres | `maya.torres@example.com` |
+| Jonah Kim | `jonah.kim@example.com` |
+| Amara Okafor | `amara.okafor@example.com` |
+| Lukas Berg | `lukas.berg@example.com` |
+| Priya Nair | `priya.nair@example.com` |
+| Sofia Alvarez | `sofia.alvarez@example.com` |
+
+Running it again resets their profiles, posts, comments, likes, follows and stories. `npm run db:seed -- --remove` takes the demo accounts out of MySQL.
+
+How it works ([API/db/seed.js](API/db/seed.js)):
+
+- Each account needs a MySQL row, a Firebase account and Firestore documents for the chat, like one made on the Register page. The script signs in to Firebase as each person, with the settings in `CLIENT/src/firebaseConfig.json`, and creates their Firebase account the first time. The security rules apply to it exactly as to the app, so it needs no admin key.
+- It uploads the pictures once, writes the chats, then writes MySQL in one transaction.
+- It never changes other accounts. If resetting would delete another account's comment or like on a demo post, it stops without changing anything.
+- Chat messages can't be deleted under the rules, so each demo conversation is added only once, and a chat with other messages in it is left alone.
+
+The pictures are free Unsplash photos and public-domain illustrations; see [API/db/demo/CREDITS.md](API/db/demo/CREDITS.md).
+
+### 7. Create an account
 
 Sign up on the **Register** page rather than inserting users into MySQL by hand: registration also creates the Firebase account that chat relies on. Register a second account in another browser (or a private window) to try following, comments and chat between two users.
 
 ### Using your own Firebase project
 
-The client is preconfigured with the project's Firebase app in [CLIENT/src/firebaseConfig.json](CLIENT/src/firebaseConfig.json). These settings aren't secret: every visitor's browser receives them, and Firebase's security rules decide what each signed-in person may do. To use your own project instead:
+The client and `npm run db:seed` both use the Firebase project set in [CLIENT/src/firebaseConfig.json](CLIENT/src/firebaseConfig.json). These settings aren't secret: every visitor's browser receives them, and Firebase's security rules decide what each signed-in person may do. To use your own project instead:
 
 1. Create a project in the [Firebase console](https://console.firebase.google.com/) and add a web app.
 2. Enable **Authentication** with the Email/Password provider, **Cloud Firestore** and **Cloud Storage**.
@@ -170,6 +201,8 @@ The client is preconfigured with the project's Firebase app in [CLIENT/src/fireb
 | `API`    | `npm run dev`   | Starts the API and restarts it when a file changes (Node's `--watch`) |
 | `API`    | `npm start`     | Starts the API without watching, as on a server |
 | `API`    | `npm run db:setup` | Creates the database and its tables; safe to run again |
+| `API`    | `npm run db:seed` | Adds the demo accounts and their content, or resets them to it |
+| `API`    | `npm run db:seed -- --remove` | Takes the demo accounts and their content out of MySQL |
 | `CLIENT` | `npm start`     | Starts the React development server on port 3000 |
 | `CLIENT` | `npm run build` | Builds an optimized production bundle into `CLIENT/build` |
 
@@ -237,7 +270,8 @@ The full definition, with constraints and indexes, is in [API/db/schema.sql](API
 Snapshot/
 ├── API/                    Express REST API
 │   ├── controllers/        Request handlers and SQL queries
-│   ├── db/                 Schema, `npm run db:setup` and local MySQL options
+│   ├── db/                 Schema, `npm run db:setup`, `npm run db:seed` and local MySQL options
+│   │   └── demo/           The demo people, posts and chats, their pictures and credits
 │   ├── middleware/         JWT check, login limits and central error handling
 │   ├── routes/             One router per resource
 │   ├── connect.js          MySQL connection pool
@@ -271,6 +305,8 @@ Snapshot/
 ## Credits and license
 
 Snapshot began as two [Lama Dev](https://github.com/safak) YouTube tutorials, built by following along: a social media app (React, Express, MySQL) and a real-time chat (React, Firebase). They were combined into one app, then reworked with bug and security fixes and a simpler setup.
+
+The demo data's photos are free photos from [Unsplash](https://unsplash.com), and its profile pictures are public-domain (CC0) illustrations from Lisa Wischofsky's Lorelei style; [API/db/demo/CREDITS.md](API/db/demo/CREDITS.md) credits each one.
 
 Released under the [MIT License](LICENSE). Lama Dev publishes the tutorial code without a license, so the MIT License covers the changes and additions made in this repository, not the parts that come from the tutorials.
 
