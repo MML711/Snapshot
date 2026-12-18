@@ -3,7 +3,7 @@ import "./gallery.scss";
 import { useLocation } from "react-router-dom";
 import { makeRequest } from "../../axios";
 import { useQuery } from "@tanstack/react-query";
-import Modal from "../../components/Modal/Modal";
+import PictureViewer from "../../components/dialog/PictureViewer";
 import { errorMessage } from "../../utils/errors";
 
 const Gallery = () => {
@@ -45,7 +45,7 @@ const Gallery = () => {
               )
           )
         )}
-        {clickedImg && <Modal onClose={close}><img style={{width: "100%", height: "auto"}} src={clickedImg} alt="" /></Modal>}
+        {clickedImg && <PictureViewer src={clickedImg} label="Picture" onClose={close} />}
       </div>
     </div>
   );

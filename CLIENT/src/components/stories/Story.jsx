@@ -3,8 +3,9 @@ import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
 import { AuthContext } from "../../context/authContext";
-import Modal from "../Modal/Modal";
+import PictureViewer from "../dialog/PictureViewer";
 import { avatarOf } from "../../utils/images";
+import { fullDate, shortAgo } from "../../utils/time";
 import { errorMessage } from "../../utils/errors";
 
 // One story card: the picture, with its author's picture and name on it.
@@ -73,9 +74,22 @@ const Story = ({ story }) => {
       )}
 
       {open && (
-        <Modal onClose={() => setOpen(false)}>
-          <img style={{ width: "100%", height: "auto" }} src={story.img} alt="" />
-        </Modal>
+        <PictureViewer
+          src={story.img}
+          label={own ? "Your story" : `${story.name}'s story`}
+          caption={
+            <span className="caption">
+              <img src={avatarOf(story.profilePic)} alt="" />
+              <span>{own ? "Your story" : story.name}</span>
+              {story.createdAt && (
+                <time dateTime={new Date(story.createdAt).toISOString()} title={fullDate(story.createdAt)}>
+                  {shortAgo(story.createdAt)}
+                </time>
+              )}
+            </span>
+          }
+          onClose={() => setOpen(false)}
+        />
       )}
     </div>
   );

@@ -81,7 +81,7 @@ const Stories = () => {
         </button>
       )}
       {openUpdate && (
-        <Add setOpenUpdate={setOpenUpdate} pic={avatarOf(currentUser.profilePic)} />
+        <Add setOpenUpdate={setOpenUpdate} />
       )}
     </div>
   );

@@ -1,118 +1,111 @@
 @import "../../style.scss";
 
-.addStory {
-  @include themify($themes) {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: rgba(0, 0, 0, 0.5);
+// The "Add a story" dialog (the card itself is the shared Dialog). The
+// picture area is story-shaped: a dashed space to choose or drop a picture,
+// then the picture as it will look.
+
+.addStory .dialog {
+  width: min(400px, 100%);
+
+  .pick {
+    @include bare-button;
+    position: relative;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    z-index: 999;
+    gap: 6px;
+    width: 100%;
+    height: min(52vh, 440px);
+    padding: 24px;
+    border: 2px dashed transparent;
+    border-radius: 18px;
+    box-sizing: border-box;
+    overflow: hidden;
+    text-align: center;
 
-    .wrapper {
-      margin: auto;
-      width: 15vw;
-      // Never too narrow to use on a phone; as tall as its content, so the
-      // Add button stays inside.
-      min-width: 240px;
-      background-color: themed(bg);
-      padding: 40px;
-      z-index: 999;
-      //   display: flex;
-      //   flex-direction: column;
-      gap: 20px;
-      -webkit-box-shadow: 0px 0px 15px 1px rgba(0, 0, 0, 0.09);
-      -moz-box-shadow: 0px 0px 15px 1px rgba(0, 0, 0, 0.09);
-      box-shadow: 0px 0px 15px 1px rgba(0, 0, 0, 0.09);
-      position: relative;
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 64px;
+      height: 64px;
+      margin-bottom: 8px;
+      border-radius: 50%;
 
-      /* @include tablet {
-        width: 30%;
-        height: 40%;
-        // padding: 50px, 15px, 15px, 15px;
+      svg {
+        font-size: 30px;
       }
+    }
 
-      @include mobile {
-        width: 40%;
-      } */
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+    }
 
-      h4 {
-        color: lightgrey;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+    .hint {
+      max-width: 240px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
 
-        // @include mobile {
-        //   font-size: 20px;
-        // }
-      }
+    &.chosen {
+      padding: 0;
+      border: 0;
 
-      .file {
-        label {
-          color: gray;
-          font-size: 14px;
-
-          .imgContainer {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            // A fixed-height preview, so a tall phone photo can't push the
-            // Add button out of the dialog.
-            height: 240px;
-            margin-top: 6px;
-
-            img {
-              width: 100%;
-              height: 100%;
-              object-fit: cover;
-            }
-
-            .icon {
-              position: absolute;
-              top: 0;
-              bottom: 0;
-              left: 0;
-              right: 0;
-              margin: auto;
-              font-size: 30px;
-              color: lightgray;
-              cursor: pointer;
-            }
-          }
-        }
-      }
-
-      p {
-        color: themed(textColor);
-      }
-
-      .add {
-        // position: absolute;
-        width: 100%;
-        border: none;
-        padding: 10px;
-        cursor: pointer;
-        color: white;
-        background-color: #5271ff;
-        margin-top: 10px;
-        // bottom: 0;
-      }
-
-      .close {
+      img {
         position: absolute;
-        top: 10px;
-        right: 20px;
-        border: none;
-        background-color: #f0544f;
-        padding: 5px;
-        cursor: pointer;
-        color: white;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    .change {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background-color: rgba(15, 23, 41, 0.72);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+
+      svg {
+        font-size: 18px;
+      }
+    }
+  }
+
+  .form-error {
+    margin: 12px 0 0;
+  }
+
+  @include themify($themes) {
+    .pick {
+      background-color: themed(surface);
+      border-color: themed(border);
+      color: themed(textColor);
+
+      .icon {
+        background-color: themed(brandSoft);
+        color: themed(brandText);
+      }
+
+      .hint {
+        color: themed(textColorSoft);
+      }
+
+      &:hover,
+      &.dragging {
+        border-color: $brand;
       }
     }
   }
