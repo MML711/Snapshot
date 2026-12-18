@@ -1,9 +1,4 @@
 import "./profile.scss";
-import FacebookTwoToneIcon from "@mui/icons-material/FacebookTwoTone";
-import LinkedInIcon from "@mui/icons-material/LinkedIn";
-import InstagramIcon from "@mui/icons-material/Instagram";
-import PinterestIcon from "@mui/icons-material/Pinterest";
-import TwitterIcon from "@mui/icons-material/Twitter";
 import PlaceIcon from "@mui/icons-material/Place";
 import LanguageIcon from "@mui/icons-material/Language";
 import Posts from "../../components/posts/Posts";
@@ -16,6 +11,22 @@ import Update from "../../components/update/Update";
 import Share from "../../components/share/Share";
 import { avatarOf, coverOf } from "../../utils/images";
 import { errorMessage } from "../../utils/errors";
+
+// A saved website as a link: its address, and the text to show without the
+// "https://". Only http and https links: the API accepts nothing else, and
+// a "javascript:" link would run code when clicked.
+const websiteLink = (website) => {
+  try {
+    const url = new URL(website);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return {
+      href: url.href,
+      label: (url.host + url.pathname + url.search).replace(/\/$/, ""),
+    };
+  } catch {
+    return null;
+  }
+};
 
 const Profile = () => {
   const [openUpdate, setOpenUpdate] = useState(false);
@@ -64,6 +75,8 @@ const Profile = () => {
     mutation.mutate(following);
   };
 
+  const website = data?.website && websiteLink(data.website);
+
   return (
     <div className="profile">
       {isLoading ? (
@@ -78,37 +91,32 @@ const Profile = () => {
           </div>
           <div className="profileContainer">
             <div className="userInfo">
-              <div className="left">
-                <a href="http://facebook.com">
-                  <FacebookTwoToneIcon fontSize="large" />
-                </a>
-                <a href="http://instagram.com">
-                  <InstagramIcon fontSize="large" />
-                </a>
-                <a href="http://twitter.com">
-                  <TwitterIcon fontSize="large" />
-                </a>
-                <a href="http://linkedin.com">
-                  <LinkedInIcon fontSize="large" />
-                </a>
-                <a href="http://pinterest.com">
-                  <PinterestIcon fontSize="large" />
-                </a>
-              </div>
               <div className="center">
-                <span>{data.name}</span>
-                <div className="info">
-                  <div className="item">
-                    <PlaceIcon />
-                    <span>{data.city || "Location"}</span>
+                <span className="name">{data.name}</span>
+                <span className="username">@{data.username}</span>
+                {(data.city || website) && (
+                  <div className="info">
+                    {data.city && (
+                      <div className="item">
+                        <PlaceIcon />
+                        <span>{data.city}</span>
+                      </div>
+                    )}
+                    {website && (
+                      <a
+                        className="item"
+                        href={website.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <LanguageIcon />
+                        <span>{website.label}</span>
+                      </a>
+                    )}
                   </div>
-                  <div className="item">
-                    <LanguageIcon />
-                    <span>{data.website || "Website"}</span>
-                  </div>
-                </div>
+                )}
                 {userId === currentUser.id ? (
-                  <button onClick={() => setOpenUpdate(true)}>Update</button>
+                  <button onClick={() => setOpenUpdate(true)}>Edit profile</button>
                 ) : (
                   <button
                     style={{
@@ -126,7 +134,6 @@ const Profile = () => {
                   </button>
                 )}
               </div>
-              <div className="right" />
             </div>
           </div>
           {userId === currentUser.id && <Share />}

@@ -42,64 +42,60 @@
       }
 
       .userInfo {
-        height: 180px;
         -webkit-box-shadow: 0px 0px 25px -10px rgba(0, 0, 0, 0.38);
         -moz-box-shadow: 0px 0px 25px -10px rgba(0, 0, 0, 0.38);
         box-shadow: 0px 0px 25px -10px rgba(0, 0, 0, 0.38);
         border-radius: 20px;
         background-color: themed(bg);
         color: themed(textColor);
-        padding: 50px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+        // The profile picture overlaps the top 80px of this card.
+        padding: 90px 50px 30px;
         margin-bottom: 20px;
 
+        // On phones the picture ends above the card.
         @include mobile {
-          flex-direction: column;
-          height: 30vh;
           padding: 20px;
           margin-top: 100px;
         }
 
-        .left {
-          flex: 1;
-          display: flex;
-          flex-wrap: wrap;
-          gap: 10px;
-
-          a {
-            color: themed(textColorSoft);
-          }
-        }
-
         .center {
-          flex: 1;
           display: flex;
           flex-direction: column;
           align-items: center;
           gap: 10px;
+          text-align: center;
 
-          span {
+          .name {
             font-size: 30px;
             font-weight: 500;
           }
 
+          .username {
+            margin-top: -8px;
+            color: themed(textColorSoft);
+          }
+
           .info {
-            width: 100%;
             display: flex;
-            align-items: center;
-            justify-content: space-around;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px 30px;
 
             .item {
               display: flex;
               align-items: center;
               gap: 5px;
               color: themed(textColorSoft);
+              text-decoration: none;
 
               span {
-                font-size: 12px;
+                font-size: 14px;
               }
+            }
+
+            a.item:hover span,
+            a.item:focus span {
+              text-decoration: underline;
             }
           }
 
@@ -111,14 +107,6 @@
             border-radius: 5px;
             cursor: pointer;
           }
-        }
-
-        .right {
-          flex: 1;
-          display: flex;
-          align-items: center;
-          justify-content: flex-end;
-          gap: 10px;
         }
       }
     }

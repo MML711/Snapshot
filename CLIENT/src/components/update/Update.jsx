@@ -106,7 +106,7 @@ const Update = ({ setOpenUpdate, user }) => {
   return (
     <div className="update">
       <div className="wrapper">
-        <h1>Update Your Profile</h1>
+        <h1>Edit profile</h1>
         <form onSubmit={handleSubmit} noValidate>
           <div className="files">
             <label htmlFor="profile">
@@ -172,11 +172,11 @@ const Update = ({ setOpenUpdate, user }) => {
             </span>
           )}
           <button type="submit" disabled={saving}>
-            {saving ? "Saving..." : "Update"}
+            {saving ? "Saving..." : "Save"}
           </button>
         </form>
         <button className="close" onClick={() => setOpenUpdate(false)}>
-          close
+          Close
         </button>
       </div>
     </div>
