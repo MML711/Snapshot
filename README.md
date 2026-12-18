@@ -78,17 +78,7 @@ git clone https://github.com/MML711/Snapshot.git
 cd Snapshot
 ```
 
-### 2. Create the database
-
-Make sure your MySQL server is running, then create the `snapshot` database and its tables from [API/schema.sql](API/schema.sql):
-
-```bash
-mysql -u root -p -e "source API/schema.sql"
-```
-
-The script is safe to run again: it never drops existing tables or data.
-
-### 3. Configure the API
+### 2. Configure the API
 
 ```bash
 cp API/.env.example API/.env
@@ -115,6 +105,19 @@ To generate a JWT secret:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
+### 3. Create the database
+
+Make sure your MySQL server is running, then install the API's packages and create the database:
+
+```bash
+cd API
+npm install
+npm run db:setup
+cd ..
+```
+
+This creates the database named in `MYSQL_DATABASE` if it doesn't exist yet, and its tables from [API/db/schema.sql](API/db/schema.sql). It's safe to run again: it never drops existing tables or data.
+
 ### 4. Configure the client
 
 ```bash
@@ -129,11 +132,10 @@ cp CLIENT/.env.example CLIENT/.env
 
 Run the API and the client in two separate terminals.
 
-**Terminal 1: API**
+**Terminal 1: API** (its packages were installed in step 3)
 
 ```bash
 cd API
-npm install
 npm run dev
 ```
 
@@ -167,6 +169,7 @@ The client is preconfigured with the project's Firebase app in [CLIENT/src/fireb
 | -------- | --------------- | ------------ |
 | `API`    | `npm run dev`   | Starts the API and restarts it when a file changes (Node's `--watch`) |
 | `API`    | `npm start`     | Starts the API without watching, as on a server |
+| `API`    | `npm run db:setup` | Creates the database and its tables; safe to run again |
 | `CLIENT` | `npm start`     | Starts the React development server on port 3000 |
 | `CLIENT` | `npm run build` | Builds an optimized production bundle into `CLIENT/build` |
 
@@ -226,7 +229,7 @@ erDiagram
     posts ||--o{ likes : receives
 ```
 
-The full definition, with constraints and indexes, is in [API/schema.sql](API/schema.sql). Deleting a user or a post cascades to the rows that depend on it, and a user can like a post or follow another user only once.
+The full definition, with constraints and indexes, is in [API/db/schema.sql](API/db/schema.sql). Deleting a user or a post cascades to the rows that depend on it, and a user can like a post or follow another user only once.
 
 ## Project structure
 
@@ -234,13 +237,13 @@ The full definition, with constraints and indexes, is in [API/schema.sql](API/sc
 Snapshot/
 ├── API/                    Express REST API
 │   ├── controllers/        Request handlers and SQL queries
+│   ├── db/                 Schema, `npm run db:setup` and local MySQL options
 │   ├── middleware/         JWT check, login limits and central error handling
 │   ├── routes/             One router per resource
 │   ├── connect.js          MySQL connection pool
 │   ├── rules.js            Length limits and formats, the same as CLIENT/src/utils/rules.js
 │   ├── validate.js         Input checks shared by the controllers
 │   ├── index.js            Entry point: middleware, CORS and routes
-│   ├── schema.sql          Database schema
 │   └── .env.example        API configuration template
 └── CLIENT/                 React single-page app
     ├── public/
@@ -261,7 +264,7 @@ Snapshot/
 | Browser console shows a CORS error | `CLIENT_URL` in `API/.env` must match the client's address exactly, with no trailing slash. Restart the API after changing it. |
 | Requests go to `undefined/api/...` | `CLIENT/.env` is missing, or the client was started before it was created. Stop the client and run `npm start` again. |
 | `ER_ACCESS_DENIED_ERROR` | Check `MYSQL_USER` and `MYSQL_PASSWORD` in `API/.env`. |
-| `ER_BAD_DB_ERROR` | The database does not exist yet: run step 2. |
+| `ER_BAD_DB_ERROR` | The database does not exist yet: run `npm run db:setup` in `API` (step 3). |
 | `ECONNREFUSED` on port 3306 | The MySQL server is not running. |
 
 ## Author
