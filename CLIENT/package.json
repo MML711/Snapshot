@@ -1,7 +1,16 @@
 {
-  "name": "snapshot",
+  "name": "snapshot-client",
   "version": "0.1.0",
   "private": true,
+  "description": "Snapshot's React front end",
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "eject": "react-scripts eject"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@emotion/react": "^11.10.8",
     "@emotion/styled": "^11.10.8",
@@ -17,12 +26,6 @@
     "react-scripts": "5.0.1",
     "sass": "^1.62.1",
     "uuid": "^9.0.0"
-  },
-  "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
   },
   "eslintConfig": {
     "extends": [
@@ -41,8 +44,5 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
-  },
-  "engines": {
-    "node": ">=22"
   }
 }
