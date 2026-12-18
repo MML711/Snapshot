@@ -2,73 +2,39 @@
 
 .leftBar {
   @include themify($themes) {
-    // flex: 2;
     width: 220px;
     position: sticky;
     top: 70px;
     height: calc(100vh - 70px);
-    overflow: scroll;
+    overflow-y: auto;
     background-color: themed(bg);
     color: themed(textColor);
     transition: width 0.5s ease-out;
 
-    @include mobile {
-      width: 0;
-      span {
-        opacity: 0;
-        visibility: hidden;
-      }
-    }
-
     @include tablet {
       width: 156px;
-    }
-
-    @media (width < 600px) {
-      width: 72px;
-      span {
-        opacity: 0;
-        visibility: hidden;
-      }
     }
 
     &::-webkit-scrollbar {
       display: none;
     }
 
+    // Folded by the menu button in the top bar: icons only.
     &.off {
-      transition: width 0.5s ease-out;
       width: 72px;
 
       span {
-        display: none;
-      }
-
-      @include mobile {
-        display: none;
+        @include visually-hidden;
       }
     }
 
     .container {
       padding: 20px;
 
-      @include mobile {
-        padding: 10px;
-        // width: 100%;
-      }
-
       .menu {
         display: flex;
         flex-direction: column;
         gap: 20px;
-
-        @include mobile {
-          gap: 10px;
-        }
-
-        span {
-          font-size: 12px;
-        }
 
         .user {
           display: flex;
@@ -106,6 +72,50 @@
           }
           span {
             font-size: 14px;
+          }
+        }
+      }
+    }
+
+    // Phones: a bar along the bottom of the screen, icons only. (Before, a
+    // column of icons took 72px of a 390px screen, and on the profile page
+    // it was hidden altogether.) The menu button is hidden on phones, so
+    // the folded state doesn't apply.
+    @include phone {
+      &,
+      &.off {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        width: auto;
+        height: 60px;
+        overflow: visible;
+        border-top: 1px solid themed(border);
+        transition: none;
+      }
+
+      .container {
+        height: 100%;
+        padding: 0 10px;
+
+        .menu {
+          height: 100%;
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-around;
+          gap: 0;
+
+          .user,
+          .item {
+            padding: 8px;
+            border-radius: 8px;
+          }
+
+          span {
+            @include visually-hidden;
           }
         }
       }

@@ -14,14 +14,14 @@
     color: themed(textColor);
     z-index: 10;
 
-    @include mobile {
-      // width: 100%;
-    }
-
     .left {
       display: flex;
       align-items: center;
       gap: 30px;
+
+      @include phone {
+        gap: 20px;
+      }
 
       span {
         font-weight: bold;
@@ -39,10 +39,9 @@
       align-items: center;
       gap: 20px;
 
-      @include mobile {
-        display: none;
-      }
-
+      // Log out is shown at every width. It used to be hidden below 961px,
+      // and the whole right side below 451px, which left tablets and phones
+      // with no way to log out.
       button {
         width: 72px;
         padding: 10px;
@@ -51,10 +50,14 @@
         color: white;
         font-weight: bold;
         cursor: pointer;
+      }
+    }
 
-        @include tablet {
-          display: none;
-        }
+    // Phones have the menu bar along the bottom instead of the left menu.
+    @include phone {
+      .menuToggle,
+      .notOnPhones {
+        display: none;
       }
     }
   }

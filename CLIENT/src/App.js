@@ -38,7 +38,7 @@ const Layout = () => {
       <NavBar toggleSide={() => setSide((open) => !open)} />
       <div style={{ display: "flex" }}>
         <LeftBar side={side} />
-        <div style={{ flex: 6 }}>
+        <div className="page" style={{ flex: 6 }}>
           <Outlet />
         </div>
         <RightBar />

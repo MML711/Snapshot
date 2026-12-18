@@ -49,8 +49,25 @@ $themes: (
     @content;
   }
 }
+// Where the left menu becomes a bar along the bottom of the screen.
+@mixin phone {
+  @media (max-width: 599px) {
+    @content;
+  }
+}
 @mixin tablet {
   @media (max-width: 960px) {
     @content;
   }
+}
+
+// Hidden on screen but still read out by screen readers, so an icon-only
+// link keeps its name.
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

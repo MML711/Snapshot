@@ -24,7 +24,7 @@ const NavBar = ({toggleSide}) => {
         <Link to="/" style={{ textDecoration: "inherit", color: "inherit" }}>
           <span>SNAPSHOT</span>
         </Link>
-        <GridViewOutlinedIcon className="button" onClick={toggleSide} />
+        <GridViewOutlinedIcon className="button menuToggle" onClick={toggleSide} />
         {darkMode ? (
           <WbSunnyOutlinedIcon className="button" onClick={toggle} />
         ) : (
@@ -35,19 +35,22 @@ const NavBar = ({toggleSide}) => {
         </Link>
       </div>
       <div className="right">
+        {/* On phones these two are in the menu bar along the bottom. */}
         <Link
           to={"/profile/" + currentUser.id}
+          className="notOnPhones"
           style={{ textDecoration: "inherit", color: "inherit" }}
         >
           <PersonOutlinedIcon />
         </Link>
         <Link
           to="/chat"
+          className="notOnPhones"
           style={{ textDecoration: "inherit", color: "inherit" }}
         >
           <EmailOutlinedIcon />
         </Link>
-        <button onClick={handleLogout}>Log Out</button>
+        <button onClick={handleLogout}>Log out</button>
       </div>
     </div>
   );
