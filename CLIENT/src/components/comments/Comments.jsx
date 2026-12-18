@@ -21,6 +21,12 @@ const Comments = ({ postId }) => {
 
   const queryClient = useQueryClient();
 
+  // The post's comment count comes with the posts, so they're refetched too.
+  const refresh = () => {
+    queryClient.invalidateQueries(["comments", postId]);
+    queryClient.invalidateQueries(["posts"]);
+  };
+
   const mutation = useMutation(
     (newComment) => {
       return makeRequest.post("/comments", newComment);
@@ -28,7 +34,7 @@ const Comments = ({ postId }) => {
     {
       onSuccess: () => {
         setDesc("");
-        queryClient.invalidateQueries(["comments", postId]);
+        refresh();
       },
     }
   );
@@ -45,7 +51,7 @@ const Comments = ({ postId }) => {
         <img src={avatarOf(currentUser.profilePic)} alt="" />
         <input
           type="text"
-          placeholder="write a comment"
+          placeholder="Write a comment"
           value={desc}
           maxLength={COMMENT_MAX}
           onChange={(e) => {

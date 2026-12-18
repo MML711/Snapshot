@@ -13,6 +13,9 @@ import { AuthContext } from "../../context/authContext";
 import { avatarOf } from "../../utils/images";
 import { errorMessage } from "../../utils/errors";
 
+// "1 Like", "3 Likes".
+const count = (n, word) => `${n} ${n === 1 ? word : word + "s"}`;
+
 const Post = ({ post }) => {
   const [commentOpen, setCommentOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -110,11 +113,11 @@ const Post = ({ post }) => {
             ) : (
               <FavoriteBorderOutlinedIcon onClick={handleLike} />
             )}
-            {isLoading ? 0 : data.length} Likes
+            {count(isLoading ? 0 : data.length, "Like")}
           </div>
           <div className="item" onClick={() => setCommentOpen(!commentOpen)}>
             <TextsmsOutlinedIcon />
-            Comments
+            {count(post.commentCount ?? 0, "Comment")}
           </div>
         </div>
         {commentOpen && <Comments postId={post.id} />}

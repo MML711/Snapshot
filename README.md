@@ -11,7 +11,7 @@ Snapshot is built with a **React** front end, a **Node.js/Express** REST API bac
 
 - **Accounts**: register and log in. Passwords are hashed with bcrypt, and the API is protected by JSON Web Tokens that expire after 15 hours.
 - **Feed**: publish posts with text and an image, and delete your own posts.
-- **Likes and comments** on every post.
+- **Likes and comments** on every post, with counts.
 - **Stories**: upload image stories, view them full size, and delete your own.
 - **Profiles**: cover photo, profile picture, city and website, all editable by the owner.
 - **Follow system**: follow and unfollow people, get "Suggestions for you", and see everyone you follow on the Friends page.
@@ -217,7 +217,7 @@ All endpoints are prefixed with `/api`. Everything except `/auth/*` requires a v
 | `POST` | `/auth/logout` | Log out |
 | `GET` | `/users/find/:userId` | Get a user's profile (the email only for your own) |
 | `PUT` | `/users` | Update your own profile; only the fields sent change |
-| `GET` | `/posts?userId=` | List posts, newest first; pass `userId` for one user's posts |
+| `GET` | `/posts?userId=` | List posts, newest first, each with its `commentCount`; pass `userId` for one user's posts |
 | `POST` | `/posts` | Create a post (text, an image, or both) |
 | `DELETE` | `/posts/:id` | Delete your own post |
 | `GET` | `/comments?postId=` | List a post's comments |
