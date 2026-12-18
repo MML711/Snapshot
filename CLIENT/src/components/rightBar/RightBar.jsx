@@ -21,27 +21,6 @@ const RightBar = () => {
       })
   );
 
-  /*  
-  const queryClient = useQueryClient();
-
-  const mutation = useMutation(
-    (following) => {
-      if (following) return makeRequest.delete("/relationships?userId=" + userId);
-      return makeRequest.post("/relationships", {userId});
-    },
-    {
-      onSuccess: () => {
-        // Invalidate and refetch
-        queryClient.invalidateQueries(["relationship"]);
-      },
-    }
-  );
-
-  const handleFollow = () => {
-    
-    mutation.mutate(relationshipData.includes(currentUser.id));
-  }; */
-
   const STYLE = {
     height: "155px",
     width: "155px",

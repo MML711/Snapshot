@@ -11,7 +11,6 @@ const ChatNavBar = () => {
         <div className="user">
           <img src={avatarOf(firebaseCurrentUser?.photoURL)} alt="" />
           <span>{firebaseCurrentUser?.displayName}</span>
-          {/* <button onClick={() => signOut(auth)}>logout</button> */}
         </div>
       </div>
   );
