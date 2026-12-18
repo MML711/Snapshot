@@ -3,13 +3,13 @@ import "./friend.scss";
 import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
-import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import { avatarOf } from "../../utils/images";
 import { errorMessage } from "../../utils/errors";
 
-// A user card. With `sty` it's a suggestion with a Follow button; without it,
-// an entry in a friends list.
-const Friend = ({ user, sty }) => {
+// A person: their picture and name, which open their profile, and their
+// username. As a `suggestion` it's a row with a Follow button; otherwise a
+// card in a friends list.
+const Friend = ({ user, suggestion }) => {
   const queryClient = useQueryClient();
 
   const mutation = useMutation(
@@ -27,20 +27,21 @@ const Friend = ({ user, sty }) => {
   );
 
   return (
-    <div className="friend" style={sty}>
+    <div className={`friend ${suggestion ? "row" : "card"}`}>
       <div className="container">
-        {/* Only the picture and name open the profile, so the Follow button
-            doesn't navigate away. */}
+        {/* Only the picture and names open the profile, so the Follow
+            button doesn't navigate away. */}
         <Link to={`/profile/${user.userId}`} className="profileLink">
           <img src={avatarOf(user.profilePic)} alt="" />
-          <span>{user.name}</span>
+          <span className="names">
+            <span className="name">{user.name}</span>
+            <span className="username">@{user.username}</span>
+          </span>
         </Link>
-        {sty ? (
+        {suggestion && (
           <button onClick={() => mutation.mutate()} disabled={mutation.isLoading}>
             {mutation.isLoading ? "Following..." : "Follow"}
           </button>
-        ) : (
-          <PersonOutlinedIcon className="icon" />
         )}
         {mutation.isError && (
           <p className="form-error" role="alert">
