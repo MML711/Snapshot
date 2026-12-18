@@ -5,10 +5,10 @@ import { useQuery } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
 import { AuthContext } from "../../context/authContext";
 import { ChatContext } from "../../context/chatContext";
+import { FirebaseAuthContext } from "../../context/firebaseAuthContext";
 import Friend from "../friend/Friend";
-import { avatarOf } from "../../utils/images";
-import { useChatList } from "../../utils/chatList";
-import { useProfileByUsername } from "../../utils/profiles";
+import { lastMessageText, useChatList } from "../../utils/chatList";
+import { useChatPerson } from "../../utils/profiles";
 import { fullDate, shortAgo } from "../../utils/time";
 
 const REPO = "https://github.com/MML711/Snapshot";
@@ -54,8 +54,9 @@ const Suggestions = () => {
 // Messages.
 const RecentChat = ({ chat }) => {
   const { dispatch } = useContext(ChatContext);
+  const { firebaseCurrentUser } = useContext(FirebaseAuthContext);
   const navigate = useNavigate();
-  const { data: profile } = useProfileByUsername(chat.userInfo.displayName);
+  const person = useChatPerson(chat.userInfo);
   const date = chat.date?.toDate?.();
 
   const open = () => {
@@ -65,10 +66,10 @@ const RecentChat = ({ chat }) => {
 
   return (
     <button className="chatRow" onClick={open}>
-      <img src={avatarOf(profile?.profilePic ?? chat.userInfo.photoURL)} alt="" />
+      <img src={person.picture} alt="" />
       <span className="names">
-        <span className="name">{profile?.name ?? chat.userInfo.displayName}</span>
-        <span className="sub">{chat.lastMessage?.text || "No messages yet"}</span>
+        <span className="name">{person.name}</span>
+        <span className="sub">{lastMessageText(chat.lastMessage, firebaseCurrentUser?.uid)}</span>
       </span>
       {date && (
         <time className="time" dateTime={date.toISOString()} title={fullDate(date)}>

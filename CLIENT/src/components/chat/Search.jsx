@@ -9,11 +9,13 @@ import {
   getDoc,
   writeBatch,
 } from "firebase/firestore";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { db } from "../../firebase";
 import { FirebaseAuthContext } from "../../context/firebaseAuthContext";
 import { ChatContext, chatIdOf } from "../../context/chatContext";
-import { avatarOf } from "../../utils/images";
 import { errorMessage } from "../../utils/errors";
+import ChatRow from "./ChatRow";
 
 const Search = () => {
   const [username, setUsername] = useState("");
@@ -40,10 +42,6 @@ const Search = () => {
     } catch (err) {
       setError(errorMessage(err));
     }
-  };
-
-  const handleKey = (e) => {
-    e.code === "Enter" && handleSearch();
   };
 
   // Opens the chat with this user, creating it first if it doesn't exist:
@@ -94,24 +92,48 @@ const Search = () => {
     }
   };
 
+  const clear = () => {
+    setUsername("");
+    setUser(null);
+    setError("");
+  };
+
   return (
     <div className="search">
-      <div className="searchForm">
+      <form
+        className="searchForm"
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSearch();
+        }}
+      >
+        <SearchRoundedIcon className="icon" aria-hidden="true" />
         <input
           type="text"
-          placeholder="Find a user by username"
-          onKeyDown={handleKey}
-          onChange={(e) => setUsername(e.target.value)}
+          placeholder="Find someone by username"
+          aria-label="Find someone by username"
+          autoComplete="off"
+          onChange={(e) => {
+            setUsername(e.target.value);
+            setError("");
+          }}
           value={username}
         />
-      </div>
-      {error && <span className="form-error">{error}</span>}
+        {username && (
+          <button type="button" className="clear" onClick={clear} aria-label="Clear the search">
+            <CloseRoundedIcon />
+          </button>
+        )}
+      </form>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
       {user && (
-        <div className="userChat" onClick={handleSelect}>
-          <img src={avatarOf(user.photoURL)} alt="" />
-          <div className="userChatInfo">
-            <span>{user.displayName}</span>
-          </div>
+        <div className="result">
+          <ChatRow userInfo={user} line={"@" + user.displayName} onClick={handleSelect} />
         </div>
       )}
     </div>

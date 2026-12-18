@@ -16,3 +16,16 @@ export const shortAgo = (date) => {
 
 // The full date and time, for tooltips: "14 December 2026, 08:16".
 export const fullDate = (date) => moment(date).format("D MMMM YYYY, HH:mm");
+
+// The time of day: "08:16".
+export const clockTime = (date) => moment(date).format("HH:mm");
+
+// The day, for dividers in a conversation: "Today", "Yesterday", then
+// "Monday 14 December" (with the year if it isn't this year).
+export const dayLabel = (date) => {
+  const day = moment(date).startOf("day");
+  const days = moment().startOf("day").diff(day, "days");
+  if (days === 0) return "Today";
+  if (days === 1) return "Yesterday";
+  return day.format(day.year() === moment().year() ? "dddd D MMMM" : "dddd D MMMM YYYY");
+};

@@ -35,6 +35,19 @@
   }
 }
 
+// Phones, with a conversation open in Messages: no top bar or tab bar, so
+// the conversation gets the whole screen (it has its own back button).
+.app.chat-open {
+  @include phone {
+    padding-bottom: 0;
+
+    .navBar,
+    .leftBar {
+      display: none;
+    }
+  }
+}
+
 .main {
   flex: 1;
   min-width: 0;

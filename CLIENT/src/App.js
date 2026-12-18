@@ -17,6 +17,7 @@ import "./global.scss";
 import { useContext } from "react";
 import { DarkModeContext } from "./context/darkModeContext";
 import { AuthContext } from "./context/authContext";
+import { ChatContext } from "./context/chatContext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./queryClient";
 import ChatMessage from "./pages/chatMessage/ChatMessage";
@@ -31,15 +32,17 @@ import Friends from "./pages/friends/Friends";
 // The frame around every page for logged-in users: the menu on the left, the
 // page, and suggestions and recent chats on the right. Phones get a top bar
 // and a tab bar instead of the menu. The Messages page fills the screen
-// beside a folded menu, with no column on the right.
+// beside a folded menu, with no column on the right; on phones, an open
+// conversation ("chat-open") hides the bars and gets the whole screen.
 const Layout = () => {
   const { darkMode } = useContext(DarkModeContext);
+  const { data: chat } = useContext(ChatContext);
   const page = useLocation().pathname.split("/")[1] || "home";
   const onChat = page === "chat";
 
   return (
     <div className={`theme-${darkMode ? "dark" : "light"}`}>
-      <div className={`app on-${page}`}>
+      <div className={`app on-${page}${onChat && chat.chatId ? " chat-open" : ""}`}>
         <NavBar />
         <LeftBar compact={onChat} />
         <main className="main">

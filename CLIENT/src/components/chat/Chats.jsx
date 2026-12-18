@@ -1,31 +1,32 @@
 import React, { useContext } from "react";
 import { ChatContext } from "../../context/chatContext";
-import { avatarOf } from "../../utils/images";
-import { useChatList } from "../../utils/chatList";
+import { FirebaseAuthContext } from "../../context/firebaseAuthContext";
+import { lastMessageText, useChatList } from "../../utils/chatList";
+import ChatRow from "./ChatRow";
 
+// Your chats, newest first, with the open one marked.
 const Chats = () => {
-  const { chats } = useChatList();
-  const { dispatch } = useContext(ChatContext);
+  const { chats, error } = useChatList();
+  const { data, dispatch } = useContext(ChatContext);
+  const { firebaseCurrentUser } = useContext(FirebaseAuthContext);
 
-  const handleSelect = (u) => {
-    dispatch({ type: "CHANGE_USER", payload: u });
-  };
+  if (error) return <p className="chatsNote">Couldn't load your chats.</p>;
+  if (!chats) return <p className="chatsNote">Loading...</p>;
+  if (chats.length === 0) {
+    return <p className="chatsNote">No chats yet. Find someone by username to start one.</p>;
+  }
 
   return (
     <div className="chats">
-      {(chats || []).map((chat) => (
-        <div
-          className="userChat"
+      {chats.map((chat) => (
+        <ChatRow
           key={chat.chatId}
-          onClick={() => handleSelect(chat.userInfo)}
-          tabIndex="0"
-        >
-          <img src={avatarOf(chat.userInfo.photoURL)} alt="" />
-          <div className="userChatInfo">
-            <span>{chat.userInfo.displayName}</span>
-            <p>{chat.lastMessage?.text}</p>
-          </div>
-        </div>
+          userInfo={chat.userInfo}
+          line={lastMessageText(chat.lastMessage, firebaseCurrentUser?.uid)}
+          date={chat.date?.toDate?.()}
+          current={chat.chatId === data.chatId}
+          onClick={() => dispatch({ type: "CHANGE_USER", payload: chat.userInfo })}
+        />
       ))}
     </div>
   );

@@ -3,6 +3,13 @@ import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "../firebase";
 import { FirebaseAuthContext } from "../context/firebaseAuthContext";
 
+// The line under a chat in a list: the last message, with "You: " when you
+// sent it. (Older chats didn't record the sender, so they show no prefix.)
+export const lastMessageText = (lastMessage, uid) => {
+  if (!lastMessage?.text) return "No messages yet";
+  return (lastMessage.senderId === uid ? "You: " : "") + lastMessage.text;
+};
+
 // Newest first. A chat whose server timestamp hasn't arrived yet (it was just
 // updated on this device) counts as the newest.
 const byDate = (a, b) =>
