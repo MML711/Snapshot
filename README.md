@@ -157,11 +157,11 @@ Sign up on the **Register** page rather than inserting users into MySQL by hand:
 
 ### Using your own Firebase project
 
-The client is preconfigured with the project's Firebase app in [CLIENT/src/firebase.js](CLIENT/src/firebase.js). To use your own instead:
+The client is preconfigured with the project's Firebase app in [CLIENT/src/firebaseConfig.json](CLIENT/src/firebaseConfig.json). These settings aren't secret: every visitor's browser receives them, and Firebase's security rules decide what each signed-in person may do. To use your own project instead:
 
 1. Create a project in the [Firebase console](https://console.firebase.google.com/) and add a web app.
 2. Enable **Authentication** with the Email/Password provider, **Cloud Firestore** and **Cloud Storage**.
-3. Replace the `firebaseConfig` object in `CLIENT/src/firebase.js` with your app's configuration.
+3. Replace the values in `CLIENT/src/firebaseConfig.json` with your web app's configuration.
 
 ## Available scripts
 
@@ -253,6 +253,7 @@ Snapshot/
     │   ├── pages/          Home, profile, friends, gallery, chat, login, register
     │   ├── axios.js        API client that attaches the JWT to each request
     │   ├── firebase.js     Firebase app, Auth, Firestore and Storage
+    │   ├── firebaseConfig.json  The Firebase project's web settings
     │   └── App.js          Routes and the protected layout
     └── .env.example        Client configuration template
 ```
