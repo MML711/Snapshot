@@ -18,35 +18,39 @@ const Gallery = () => {
     })
   );
 
-  const close = () => {
-    setClickedImg(null);
-  }
+  const pictures = (data || []).filter((i) => i.img);
+  const count = pictures.length === 1 ? "1 picture" : `${pictures.length} pictures`;
 
+  // Every picture from the person's posts and stories, newest first; each
+  // opens full size.
   return (
     <div className="gallery">
-      <div className="container">
-        {isLoading ? (
-          "Loading..."
-        ) : error ? (
-          <h3>{errorMessage(error)}</h3>
-        ) : data.length === 0 ? (
-          <h3>No pictures</h3>
-        ) : (
-          data.map(
-            (i, index) =>
-              i.img && (
-                <div
-                  className="picture"
-                  key={`${index}-${i.img}`}
-                  onClick={() => setClickedImg(i.img)}
-                >
-                  <img src={i.img} alt="" />
-                </div>
-              )
-          )
-        )}
-        {clickedImg && <PictureViewer src={clickedImg} label="Picture" onClose={close} />}
-      </div>
+      <header className="pageHead">
+        <h1>Gallery</h1>
+        {data && <p>{count} from posts and stories</p>}
+      </header>
+      {isLoading ? (
+        <p className="pageNote">Loading...</p>
+      ) : error ? (
+        <p className="pageNote">{errorMessage(error)}</p>
+      ) : pictures.length === 0 ? (
+        <p className="pageNote">No pictures yet.</p>
+      ) : (
+        <div className="container">
+          {pictures.map((i, index) => (
+            <button
+              type="button"
+              className="picture"
+              key={`${index}-${i.img}`}
+              onClick={() => setClickedImg(i.img)}
+              aria-label={`Open picture ${index + 1}`}
+            >
+              <img src={i.img} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+      {clickedImg && <PictureViewer src={clickedImg} label="Picture" onClose={() => setClickedImg(null)} />}
     </div>
   );
 };

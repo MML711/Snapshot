@@ -1,33 +1,49 @@
 @import "../../style.scss";
 
-.gallery {
-  @include themify($themes) {
-    background-color: themed(bgSoft);
-    min-height: calc(100vh - 70px);
+// Every picture a person has shared, in an even grid of portrait tiles.
+.gallery .container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
 
-    .container {
-      display: flex;
-      flex-wrap: wrap;
-      padding: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+  @include phone {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
 
-      .picture {
-        width: 195px;
-        height: 270px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 5px;
+  .picture {
+    @include bare-button;
+    display: block;
+    aspect-ratio: 3 / 4;
+    border-radius: 14px;
+    overflow: hidden;
 
-        img {
-          width: 195px;
-          height: 270px;
-          object-fit: cover;
-          cursor: pointer;
-        }
-      }
+    @include phone {
+      border-radius: 10px;
     }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.2s ease;
+    }
+
+    &:hover img {
+      transform: scale(1.04);
+    }
+  }
+
+  @include themify($themes) {
+    .picture {
+      background-color: themed(surface);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery .picture img {
+    transition: none;
   }
 }

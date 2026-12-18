@@ -47,35 +47,43 @@
       margin: 4px 0 0;
     }
 
-    // In the friends list: a card with the picture above the names.
+    // In the friends list: a card with the picture above the names; the
+    // whole card opens the profile.
     &.card {
       background-color: themed(bg);
-      width: 190px;
-      height: 190px;
-      border-radius: 10px;
+      border: 1px solid themed(border);
+      border-radius: 18px;
+      box-shadow: themed(shadow);
+      transition: border-color 0.15s ease;
 
-      .container {
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 0 10px;
+      &:hover {
+        border-color: $brand;
       }
 
       .profileLink {
         flex-direction: column;
-        max-width: 100%;
+        gap: 12px;
+        padding: 24px 12px 20px;
+        border-radius: 18px;
       }
 
       .names {
         align-items: center;
         max-width: 100%;
+        gap: 2px;
+      }
+
+      .name {
+        font-size: 15px;
+      }
+
+      .username {
+        font-size: 13px;
       }
 
       img {
-        width: 80px;
-        height: 80px;
+        width: 84px;
+        height: 84px;
       }
     }
 

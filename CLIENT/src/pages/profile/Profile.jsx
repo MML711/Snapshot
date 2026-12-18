@@ -1,6 +1,6 @@
 import "./profile.scss";
-import PlaceIcon from "@mui/icons-material/Place";
-import LanguageIcon from "@mui/icons-material/Language";
+import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
+import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
 import Posts from "../../components/posts/Posts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
@@ -62,66 +62,59 @@ const Profile = () => {
 
   const website = data?.website && websiteLink(data.website);
 
+  const own = userId === currentUser.id;
+
+  // One card: the cover, the picture over its edge, the name and details,
+  // and Edit profile (yours) or Follow (anyone else's). Then the posts, with
+  // the post box on your own profile.
   return (
     <div className="profile">
       {isLoading ? (
-        "Loading"
+        <p className="pageNote">Loading...</p>
       ) : error ? (
-        <h3>{errorMessage(error)}</h3>
+        <p className="pageNote">{errorMessage(error)}</p>
       ) : (
         <Fragment>
-          <div className="images">
+          <section className="profileCard">
             <img src={coverOf(data.coverPic)} alt="" className="cover" />
-            <img src={avatarOf(data.profilePic)} alt="" className="profilePic" />
-          </div>
-          <div className="profileContainer">
-            <div className="userInfo">
-              <div className="center">
-                <span className="name">{data.name}</span>
-                <span className="username">@{data.username}</span>
-                {(data.city || website) && (
-                  <div className="info">
-                    {data.city && (
-                      <div className="item">
-                        <PlaceIcon />
-                        <span>{data.city}</span>
-                      </div>
-                    )}
-                    {website && (
-                      <a
-                        className="item"
-                        href={website.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <LanguageIcon />
-                        <span>{website.label}</span>
-                      </a>
-                    )}
-                  </div>
-                )}
-                {userId === currentUser.id ? (
-                  <button onClick={() => setOpenUpdate(true)}>Edit profile</button>
+            <div className="center">
+              <div className="top">
+                <img src={avatarOf(data.profilePic)} alt="" className="profilePic" />
+                {own ? (
+                  <button className="action edit" onClick={() => setOpenUpdate(true)}>
+                    Edit profile
+                  </button>
                 ) : (
                   <button
-                    style={{
-                      backgroundColor: !following && "#5271ff",
-                      color: !following && "white",
-                    }}
+                    className={`action ${following ? "following" : "follow"}`}
                     onClick={handleFollow}
                     disabled={rIsLoading || mutation.isLoading}
                   >
-                    {rIsLoading
-                      ? "Loading..."
-                      : following
-                      ? "Following"
-                      : "Follow"}
+                    {rIsLoading ? "Loading..." : following ? "Following" : "Follow"}
                   </button>
                 )}
               </div>
+              <h1 className="name">{data.name}</h1>
+              <span className="username">@{data.username}</span>
+              {(data.city || website) && (
+                <div className="info">
+                  {data.city && (
+                    <span className="item">
+                      <PlaceOutlinedIcon aria-hidden="true" />
+                      <span>{data.city}</span>
+                    </span>
+                  )}
+                  {website && (
+                    <a className="item" href={website.href} target="_blank" rel="noopener noreferrer">
+                      <LinkRoundedIcon aria-hidden="true" />
+                      <span>{website.label}</span>
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
-          </div>
-          {userId === currentUser.id && <Share />}
+          </section>
+          {own && <Share />}
           <Posts userId={userId} />
         </Fragment>
       )}

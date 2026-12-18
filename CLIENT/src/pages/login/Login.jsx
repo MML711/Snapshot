@@ -4,7 +4,8 @@ import {
   useNavigate,
   useSearchParams,
 } from "react-router-dom";
-import "./login.scss";
+import "../auth/auth.scss";
+import Logo from "../../components/logo/Logo";
 import { useContext, useState } from "react";
 import { AuthContext } from "../../context/authContext";
 import { errorMessage } from "../../utils/errors";
@@ -55,9 +56,9 @@ const Login = () => {
   };
 
   return (
-    <div className="login">
+    <div className="auth login theme-light">
       <div className="card">
-        <div className="left">
+        <div className="panel brand">
           <h1>Hello There.</h1>
           <p>
             Post photos, share stories, follow your friends and chat with
@@ -68,7 +69,8 @@ const Login = () => {
             <button>Create an account</button>
           </Link>
         </div>
-        <div className="right">
+        <div className="panel formPanel">
+          <Logo />
           <h1>Log in</h1>
           <form onSubmit={handleLogin} noValidate>
             <input

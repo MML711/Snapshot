@@ -1,0 +1,265 @@
+@import "../../style.scss";
+
+// Log in and Create an account: one card with the form on one side and a
+// brand panel on the other (a photo under the brand gradient). They're
+// outside the app's frame and always light (the root carries
+// "theme-light", so the logo gets its colours).
+//
+// Below 961px the card is one column, the form first and the brand panel a
+// short band under it: side by side, the big heading needs about 430px, and
+// pushed the form out of the card.
+
+$light: map-get($themes, light);
+
+.auth {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  box-sizing: border-box;
+  background-color: map-get($light, bgSoft);
+  color: map-get($light, textColor);
+
+  .card {
+    display: flex;
+    width: 100%;
+    max-width: 980px;
+    min-height: 600px;
+    border-radius: 24px;
+    overflow: hidden;
+    background-color: map-get($light, bg);
+    border: 1px solid map-get($light, border);
+    box-shadow: 0 24px 64px rgba(15, 23, 41, 0.1);
+  }
+
+  .panel {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 48px 52px;
+    box-sizing: border-box;
+  }
+
+  // ------------------------------------------------------------ the brand
+
+  .brand {
+    gap: 22px;
+    color: #fff;
+    background-size: cover;
+    background-position: center;
+
+    h1 {
+      margin: 0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    p {
+      margin: 0;
+      max-width: 340px;
+      font-size: 16px;
+      line-height: 1.55;
+      opacity: 0.92;
+    }
+
+    span {
+      margin-top: 10px;
+      font-size: 14px;
+      opacity: 0.85;
+    }
+
+    a {
+      align-self: flex-start;
+      text-decoration: none;
+    }
+
+    button {
+      @include bare-button;
+      height: 46px;
+      padding: 0 26px;
+      border-radius: 999px;
+      background-color: #fff;
+      color: map-get($light, brandText);
+      font-size: 15px;
+      font-weight: 700;
+
+      &:hover {
+        background-color: #eef1ff;
+      }
+    }
+  }
+
+  &.login .brand {
+    background-image: linear-gradient(150deg, rgba(82, 113, 255, 0.9), rgba(123, 97, 255, 0.78)),
+      url("https://images.pexels.com/photos/3228727/pexels-photo-3228727.jpeg?auto=compress&cs=tinysrgb&w=1600");
+  }
+
+  &.register .brand {
+    background-image: linear-gradient(150deg, rgba(123, 97, 255, 0.82), rgba(82, 113, 255, 0.9)),
+      url("https://images.pexels.com/photos/4881619/pexels-photo-4881619.jpeg?auto=compress&cs=tinysrgb&w=1600");
+  }
+
+  // ------------------------------------------------------------- the form
+
+  .formPanel {
+    gap: 26px;
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    input {
+      height: 50px;
+      padding: 0 16px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      box-sizing: border-box;
+      background-color: map-get($light, surface);
+      color: map-get($light, textColor);
+      font: inherit;
+      font-size: 15px;
+      outline: none;
+
+      &::placeholder {
+        color: map-get($light, faint);
+      }
+
+      &:focus {
+        border-color: $brand;
+        background-color: #fff;
+      }
+    }
+
+    button[type="submit"] {
+      @include bare-button;
+      height: 50px;
+      margin-top: 6px;
+      border-radius: 999px;
+      background-color: $brand;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(82, 113, 255, 0.3);
+
+      &:hover {
+        background-color: #4361f5;
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+    }
+
+    .error,
+    .notice {
+      font-size: 14px;
+    }
+
+    .error {
+      color: map-get($light, danger);
+    }
+
+    .notice {
+      color: #188038;
+    }
+  }
+
+  // Register's optional pictures: two chips, each showing the chosen picture.
+  .pic {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 44px;
+      padding: 0 16px 0 6px;
+      border-radius: 999px;
+      background-color: map-get($light, brandSoft);
+      color: map-get($light, brandText);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+
+      img,
+      .placeholder {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      .placeholder {
+        display: grid;
+        place-items: center;
+        background-color: #fff;
+
+        svg {
+          font-size: 19px;
+        }
+      }
+    }
+  }
+
+  // ------------------------------------------------ tablets and phones
+
+  @include tablet {
+    .card {
+      max-width: 520px;
+      min-height: auto;
+      flex-direction: column;
+    }
+
+    .formPanel {
+      order: 1;
+      padding: 36px 40px;
+    }
+
+    .brand {
+      order: 2;
+      gap: 12px;
+      padding: 26px 40px;
+
+      h1,
+      p {
+        display: none;
+      }
+
+      span {
+        margin-top: 0;
+      }
+    }
+  }
+
+  @include mobile {
+    padding: 16px 12px;
+
+    .card {
+      border-radius: 20px;
+    }
+
+    .formPanel,
+    .brand {
+      padding-left: 22px;
+      padding-right: 22px;
+    }
+  }
+}

@@ -1,9 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
-import "./register.scss";
+import "../auth/auth.scss";
+import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
+import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
+import Logo from "../../components/logo/Logo";
 import { useState } from "react";
 import { makeRequest } from "../../axios";
-import Add from "../../assets/Img/addAvatar.png";
-import AddPic from "../../assets/Img/addPicture.png";
 import {
   createUserWithEmailAndPassword,
   deleteUser,
@@ -135,9 +136,10 @@ const Register = () => {
   };
 
   return (
-    <div className="register">
+    <div className="auth register theme-light">
       <div className="card">
-        <div className="left">
+        <div className="panel formPanel">
+          <Logo />
           <h1>Create an account</h1>
           <form onSubmit={handleSubmit} noValidate>
             <input
@@ -184,7 +186,13 @@ const Register = () => {
                 onChange={handlePicture(setProfilePic)}
               />
               <label htmlFor="file1">
-                <img src={profilePreview || Add} alt="" />
+                {profilePreview ? (
+                  <img src={profilePreview} alt="" />
+                ) : (
+                  <span className="placeholder">
+                    <AccountCircleOutlinedIcon />
+                  </span>
+                )}
                 <span>
                   {profilePic ? "Change profile picture" : "Add a profile picture"}
                 </span>
@@ -197,7 +205,13 @@ const Register = () => {
                 onChange={handlePicture(setCoverPic)}
               />
               <label htmlFor="file2">
-                <img src={coverPreview || AddPic} alt="" />
+                {coverPreview ? (
+                  <img src={coverPreview} alt="" />
+                ) : (
+                  <span className="placeholder">
+                    <ImageOutlinedIcon />
+                  </span>
+                )}
                 <span>
                   {coverPic ? "Change cover picture" : "Add a cover picture"}
                 </span>
@@ -213,7 +227,7 @@ const Register = () => {
             </button>
           </form>
         </div>
-        <div className="right">
+        <div className="panel brand">
           <h1>Hello There.</h1>
           <p>
             Make an account to start posting, follow people and chat with
