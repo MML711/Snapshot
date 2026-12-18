@@ -1,16 +1,21 @@
 import { useContext, useState } from "react";
-import MoreVertIcon from "@mui/icons-material/MoreVert";
+import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
 import { AuthContext } from "../../context/authContext";
 import Modal from "../Modal/Modal";
+import { avatarOf } from "../../utils/images";
 import { errorMessage } from "../../utils/errors";
 
+// One story card: the picture, with its author's picture and name on it.
+// Click to see it full size. Your own have a menu with Delete.
 const Story = ({ story }) => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [clickedImg, setClickedImg] = useState(null);
+  const [open, setOpen] = useState(false);
 
   const { currentUser } = useContext(AuthContext);
+  const own = story.userId === currentUser.id;
+  const who = own ? "Your story" : story.name;
 
   const queryClient = useQueryClient();
 
@@ -31,38 +36,45 @@ const Story = ({ story }) => {
     deleteMutation.mutate(id);
   };
 
-  const close = () => {
-    setClickedImg(null);
-  };
-
   return (
     <div className="story">
-      {story.userId === currentUser.id && (
-        <MoreVertIcon className="more" onClick={() => setMenuOpen(!menuOpen)} />
+      <button className="open" onClick={() => setOpen(true)} aria-label={`Open ${who}`}>
+        <img className="photo" src={story.img} alt="" />
+        <span className="ring">
+          <img src={avatarOf(story.profilePic)} alt="" />
+        </span>
+        <span className="who">{who}</span>
+      </button>
+      {own && (
+        <button
+          className="more"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Story options"
+          aria-expanded={menuOpen}
+        >
+          <MoreHorizRoundedIcon />
+        </button>
       )}
       {menuOpen && (
-        <button
-          onClick={() => handleDelete(story.id)}
-          disabled={deleteMutation.isLoading}
-        >
-          {deleteMutation.isLoading ? "deleting..." : "delete"}
-        </button>
+        <div className="menu">
+          <button
+            className="delete"
+            onClick={() => handleDelete(story.id)}
+            disabled={deleteMutation.isLoading}
+          >
+            {deleteMutation.isLoading ? "Deleting..." : "Delete"}
+          </button>
+        </div>
       )}
       {deleteMutation.isError && (
         <p className="storyError" role="alert">
           {errorMessage(deleteMutation.error)}
         </p>
       )}
-      <img onClick={() => setClickedImg(story.img)} src={story.img} alt="" />
-      <span>{story.name}</span>
 
-      {clickedImg && (
-        <Modal onClose={close}>
-          <img
-            style={{ width: "100%", height: "auto" }}
-            src={clickedImg}
-            alt=""
-          />
+      {open && (
+        <Modal onClose={() => setOpen(false)}>
+          <img style={{ width: "100%", height: "auto" }} src={story.img} alt="" />
         </Modal>
       )}
     </div>

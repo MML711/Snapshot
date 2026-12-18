@@ -1,12 +1,12 @@
 import { useContext, useState } from "react";
 import "./comments.scss";
 import { AuthContext } from "../../context/authContext";
-import moment from "moment";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
 import { avatarOf } from "../../utils/images";
 import { errorMessage } from "../../utils/errors";
 import { COMMENT_MAX } from "../../utils/rules";
+import { fullDate, shortAgo } from "../../utils/time";
 
 const Comments = ({ postId }) => {
   const [desc, setDesc] = useState("");
@@ -59,21 +59,22 @@ const Comments = ({ postId }) => {
 
   return (
     <div className="comments">
-      <div className="write">
+      <form className="write" onSubmit={handleClick}>
         <img src={avatarOf(currentUser.profilePic)} alt="" />
         <input
           type="text"
           placeholder="Write a comment"
+          aria-label="Write a comment"
           value={desc}
           maxLength={COMMENT_MAX}
           onChange={(e) => {
             setDesc(e.target.value);
           }}
         />
-        <button onClick={handleClick} disabled={!desc.trim() || mutation.isLoading}>
+        <button type="submit" disabled={!desc.trim() || mutation.isLoading}>
           {mutation.isLoading ? "Sending..." : "Send"}
         </button>
-      </div>
+      </form>
       {mutation.isError && (
         <span className="form-error" role="alert">
           {errorMessage(mutation.error)}
@@ -84,21 +85,27 @@ const Comments = ({ postId }) => {
           Couldn't delete the comment. {errorMessage(deleteMutation.error)}
         </span>
       )}
-      {isLoading
-        ? "Loading..."
-        : error
-        ? errorMessage(error)
-        : data.map((comment) => (
-            <div className="comment" key={comment.id}>
-              <img src={avatarOf(comment.profilePic)} alt="" />
+      {isLoading ? (
+        <p className="status">Loading...</p>
+      ) : error ? (
+        <p className="status form-error">{errorMessage(error)}</p>
+      ) : (
+        data.map((comment) => (
+          <div className="comment" key={comment.id}>
+            <img src={avatarOf(comment.profilePic)} alt="" />
+            <div className="body">
               <div className="info">
-                <span>{comment.name}</span>
+                <span className="name">{comment.name}</span>
                 <p>{comment.desc}</p>
               </div>
               <div className="side">
-                <span className="date">
-                  {moment(comment.createdAt).fromNow()}
-                </span>
+                <time
+                  className="date"
+                  dateTime={comment.createdAt}
+                  title={fullDate(comment.createdAt)}
+                >
+                  {shortAgo(comment.createdAt)}
+                </time>
                 {comment.userId === currentUser.id && (
                   <button
                     className="delete"
@@ -110,7 +117,9 @@ const Comments = ({ postId }) => {
                 )}
               </div>
             </div>
-          ))}
+          </div>
+        ))
+      )}
     </div>
   );
 };

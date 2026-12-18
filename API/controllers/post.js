@@ -4,8 +4,9 @@ import { HttpError } from "../middleware/errors.js";
 import { toId, toText, toUrl } from "../validate.js";
 import { POST_MAX } from "../rules.js";
 
-// Each post with its author's name and picture, and how many comments it has.
-const POSTS_WITH_AUTHOR = `SELECT p.*, u.id AS userId, u.name, u.profilePic,
+// Each post with its author's name, username and picture, and how many
+// comments it has.
+const POSTS_WITH_AUTHOR = `SELECT p.*, u.id AS userId, u.name, u.username, u.profilePic,
     (SELECT COUNT(*) FROM comments AS c WHERE c.postId = p.id) AS commentCount
   FROM posts AS p JOIN users AS u ON (u.id = p.userId)`;
 

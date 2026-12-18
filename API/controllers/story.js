@@ -3,10 +3,11 @@ import { db } from "../connect.js";
 import { HttpError } from "../middleware/errors.js";
 import { toId, toUrl } from "../validate.js";
 
-// Your own stories and those of people you follow, newest first.
+// Your own stories and those of people you follow, newest first, each with
+// its author's name, username and picture.
 export const getStories = async (req, res) => {
   const [rows] = await db.query(
-    `SELECT s.*, u.name FROM stories AS s
+    `SELECT s.*, u.name, u.username, u.profilePic FROM stories AS s
       JOIN users AS u ON (u.id = s.userId)
       LEFT JOIN relationships AS r ON (r.followedUserId = s.userId AND r.followerUserId = ?)
       WHERE s.userId = ? OR r.id IS NOT NULL

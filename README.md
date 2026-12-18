@@ -218,7 +218,7 @@ All endpoints are prefixed with `/api`. Everything except `/auth/*` requires a v
 | `POST` | `/auth/logout` | Log out |
 | `GET` | `/users/find/:userId` | Get a user's profile (the email only for your own) |
 | `PUT` | `/users` | Update your own profile; only the fields sent change |
-| `GET` | `/posts?userId=` | List posts, newest first, each with its `commentCount`; pass `userId` for one user's posts |
+| `GET` | `/posts?userId=` | List posts, newest first, each with its author's name, username and picture and its `commentCount`; pass `userId` for one user's posts |
 | `POST` | `/posts` | Create a post (text, an image, or both) |
 | `DELETE` | `/posts/:id` | Delete your own post |
 | `GET` | `/comments?postId=` | List a post's comments |
@@ -230,7 +230,7 @@ All endpoints are prefixed with `/api`. Everything except `/auth/*` requires a v
 | `GET` | `/relationships?followedUserId=` | List the IDs of a user's followers |
 | `POST` | `/relationships` | Follow a user |
 | `DELETE` | `/relationships?userId=` | Unfollow a user |
-| `GET` | `/stories` | Your stories and those of people you follow, newest first |
+| `GET` | `/stories` | Your stories and those of people you follow, newest first, each with its author's name, username and picture |
 | `POST` | `/stories` | Add a story |
 | `DELETE` | `/stories/:id` | Delete your own story |
 | `GET` | `/items/pictures/:userId` | All images a user has shared |
