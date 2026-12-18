@@ -11,7 +11,7 @@ Snapshot is built with a **React** front end, a **Node.js/Express** REST API bac
 
 - **Accounts**: register and log in. Passwords are hashed with bcrypt, and the API is protected by JSON Web Tokens that expire after 15 hours.
 - **Feed**: publish posts with text and an image, and delete your own posts.
-- **Likes and comments** on every post, with counts.
+- **Likes and comments** on every post, with counts; delete your own comments.
 - **Stories**: upload image stories, view them full size, and delete your own.
 - **Profiles**: cover photo, profile picture, city and website, all editable by the owner.
 - **Follow system**: follow and unfollow people, get "Suggestions for you", and see everyone you follow on the Friends page.

@@ -39,10 +39,22 @@ const Comments = ({ postId }) => {
     }
   );
 
+  // Only your own comments can be deleted (the API checks it too).
+  const deleteMutation = useMutation(
+    (commentId) => makeRequest.delete("/comments/" + commentId),
+    { onSuccess: refresh }
+  );
+
   const handleClick = async (e) => {
     e.preventDefault();
     if (!desc.trim() || mutation.isLoading) return;
     mutation.mutate({ desc: desc.trim(), postId });
+  };
+
+  const handleDelete = (commentId) => {
+    if (deleteMutation.isLoading) return;
+    if (!window.confirm("Delete this comment? This can't be undone.")) return;
+    deleteMutation.mutate(commentId);
   };
 
   return (
@@ -67,6 +79,11 @@ const Comments = ({ postId }) => {
           {errorMessage(mutation.error)}
         </span>
       )}
+      {deleteMutation.isError && (
+        <span className="form-error" role="alert">
+          Couldn't delete the comment. {errorMessage(deleteMutation.error)}
+        </span>
+      )}
       {isLoading
         ? "Loading..."
         : error
@@ -78,9 +95,20 @@ const Comments = ({ postId }) => {
                 <span>{comment.name}</span>
                 <p>{comment.desc}</p>
               </div>
-              <span className="date">
-                {moment(comment.createdAt).fromNow()}
-              </span>
+              <div className="side">
+                <span className="date">
+                  {moment(comment.createdAt).fromNow()}
+                </span>
+                {comment.userId === currentUser.id && (
+                  <button
+                    className="delete"
+                    onClick={() => handleDelete(comment.id)}
+                    disabled={deleteMutation.isLoading}
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
             </div>
           ))}
     </div>
