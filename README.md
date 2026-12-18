@@ -23,7 +23,7 @@ Snapshot is built with a **React** front end, a **Node.js/Express** REST API bac
 
 | Layer    | Technologies |
 | -------- | ------------ |
-| Frontend | React 18, React Router 6, TanStack Query 4, Axios, Sass, Material UI icons, Moment.js |
+| Frontend | React 18, React Router 7, TanStack Query 4, Axios, Sass, Material UI icons, Moment.js |
 | Backend  | Node.js, Express 4, mysql2, JSON Web Tokens, bcryptjs |
 | Database | MySQL 8 |
 | Cloud    | Firebase Authentication, Cloud Firestore, Cloud Storage |
