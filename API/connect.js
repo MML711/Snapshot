@@ -1,4 +1,5 @@
 import mysql from "mysql2";
+import { localOptions } from "./db/localOptions.js";
 
 // A pool hands each query a free connection and replaces connections that
 // drop (for example when MySQL restarts or closes an idle connection). The
@@ -13,9 +14,7 @@ const config =
   process.env.NODE_ENV === "production"
     ? { uri: process.env.MYSQL_DATABASE_URL, ...poolOptions }
     : {
-        host: process.env.MYSQL_HOST,
-        user: process.env.MYSQL_USER,
-        password: process.env.MYSQL_PASSWORD,
+        ...localOptions(),
         database: process.env.MYSQL_DATABASE,
         ...poolOptions,
       };
