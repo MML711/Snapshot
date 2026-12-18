@@ -14,9 +14,9 @@ Snapshot is built with a **React** front end, a **Node.js/Express** REST API bac
 - **Likes and comments** on every post, with counts; delete your own comments.
 - **Stories**: upload image stories, view them full size, and delete your own.
 - **Profiles**: cover photo, profile picture, city and website, all editable by the owner.
-- **Follow system**: follow and unfollow people, get "Suggestions for you", and see everyone you follow on the Friends page.
+- **Follow system**: follow and unfollow people, get "Suggestions for you" (saying who you know follows them), and see everyone you follow on the Friends page.
 - **Gallery**: every image a user has shared in posts and stories, in one grid.
-- **Real-time chat**: one-to-one conversations with text and image messages that update live.
+- **Real-time chat**: one-to-one conversations with text and image messages that update live, and your latest chats beside the feed.
 - **Dark mode**, remembered between visits.
 - **Works on any screen**: a sidebar on computers that folds to icons on tablets, and a tab bar on phones.
 
@@ -217,6 +217,7 @@ All endpoints are prefixed with `/api`. Everything except `/auth/*` requires a v
 | `POST` | `/auth/login` | Log in; returns `{ accessToken, info }` |
 | `POST` | `/auth/logout` | Log out |
 | `GET` | `/users/find/:userId` | Get a user's profile (the email only for your own) |
+| `GET` | `/users/by-username/:username` | The same, found by username (the chat stores only usernames) |
 | `PUT` | `/users` | Update your own profile; only the fields sent change |
 | `GET` | `/posts?userId=` | List posts, newest first, each with its author's name, username and picture and its `commentCount`; pass `userId` for one user's posts |
 | `POST` | `/posts` | Create a post (text, an image, or both) |
@@ -235,7 +236,7 @@ All endpoints are prefixed with `/api`. Everything except `/auth/*` requires a v
 | `DELETE` | `/stories/:id` | Delete your own story |
 | `GET` | `/items/pictures/:userId` | All images a user has shared |
 | `GET` | `/items/friends/:userId` | Users that a user follows |
-| `GET` | `/items/suggestions/:userId` | Users that a user does not follow yet |
+| `GET` | `/items/suggestions/:userId` | Users that a user does not follow yet, with how many of the people they follow follow each one, and one of their names; those first |
 
 Errors come back as a JSON string with a status code the client can act on:
 

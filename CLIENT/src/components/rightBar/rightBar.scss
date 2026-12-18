@@ -1,49 +1,129 @@
 @import "../../style.scss";
 
+// Beside the feed on computers: suggestions, recent chats and a footer, as
+// cards. It stays in view as the feed scrolls.
 .rightBar {
-  @include themify($themes) {
-    width: 318px;
-    flex-shrink: 0;
-    position: sticky;
-    top: 24px;
-    max-height: calc(100vh - 48px);
+  width: 318px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 
-    @include laptop {
-      display: none;
+  @include laptop {
+    display: none;
+  }
+
+  @include themify($themes) {
+    .panel {
+      padding: 18px 18px 10px;
+      border: 1px solid themed(border);
+      border-radius: 18px;
+      background-color: themed(bg);
+      box-shadow: themed(shadow);
+      color: themed(textColor);
     }
 
-    .container {
-      height: 100%;
-      box-sizing: border-box;
+    .title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 800;
 
-      // As tall as its list, up to the height of the screen, then the list
-      // scrolls inside it.
-      .suggestion {
-        box-shadow: 0px 0px 15px 1px rgba(0, 0, 0, 0.09);
-        max-height: 100%;
-        box-sizing: border-box;
+      a {
+        color: themed(brandText);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+
+    .empty {
+      margin: 6px 0 10px;
+      color: themed(textColorSoft);
+      font-size: 14px;
+    }
+
+    // A line between rows.
+    .user + .user,
+    .chatRow + .chatRow {
+      border-top: 1px solid themed(border);
+    }
+
+    .user {
+      padding: 10px 0;
+    }
+
+    .chatRow {
+      @include bare-button;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      text-align: left;
+
+      &:hover .name {
+        text-decoration: underline;
+      }
+
+      img {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      .names {
+        flex: 1;
+        min-width: 0;
         display: flex;
         flex-direction: column;
-        padding: 20px;
-        background-color: themed(bg);
-        color: themed(textColor);
+        line-height: 1.3;
+      }
 
-        .title {
-          color: grey;
-          margin-bottom: 10px;
-        }
+      .name {
+        font-weight: 700;
+        font-size: 14px;
+      }
 
-        .empty {
-          color: themed(textColorSoft);
-          font-size: 14px;
-        }
+      .sub {
+        font-size: 12.5px;
+        color: themed(textColorSoft);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
 
-        .wrapper {
-          overflow-y: auto;
-          display: flex;
-          flex-direction: column;
-          gap: 15px;
-          padding-top: 5px;
+      .time {
+        align-self: flex-start;
+        padding-top: 2px;
+        font-size: 12px;
+        color: themed(faint);
+      }
+    }
+
+    .footer {
+      margin: 0;
+      padding: 0 6px;
+      font-size: 12.5px;
+      color: themed(faint);
+
+      a {
+        color: themed(textColorSoft);
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
         }
       }
     }

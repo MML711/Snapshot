@@ -7,9 +7,9 @@ import { avatarOf } from "../../utils/images";
 import { errorMessage } from "../../utils/errors";
 
 // A person: their picture and name, which open their profile, and their
-// username. As a `suggestion` it's a row with a Follow button; otherwise a
-// card in a friends list.
-const Friend = ({ user, suggestion }) => {
+// username (or `subtitle` in its place). As a `suggestion` it's a row with
+// a Follow button; otherwise a card in a friends list.
+const Friend = ({ user, suggestion, subtitle }) => {
   const queryClient = useQueryClient();
 
   const mutation = useMutation(
@@ -35,7 +35,11 @@ const Friend = ({ user, suggestion }) => {
           <img src={avatarOf(user.profilePic)} alt="" />
           <span className="names">
             <span className="name">{user.name}</span>
-            <span className="username">@{user.username}</span>
+            {subtitle ? (
+              <span className="subtitle">{subtitle}</span>
+            ) : (
+              <span className="username">@{user.username}</span>
+            )}
           </span>
         </Link>
         {suggestion && (
