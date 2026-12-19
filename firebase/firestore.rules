@@ -1,0 +1,96 @@
+rules_version = '2';
+
+// Cloud Firestore rules for Snapshot's chat. Publish them in the Firebase
+// console (Firestore Database → Rules).
+//
+// Publishing replaces all of the project's rules. If the Firebase project is
+// shared with another app, add that app's rules to this file first.
+//
+// | Collection       | What's in it                          | Read                 | Write |
+// | users/{uid}      | uid, displayName (the username) and   | Anyone signed in     | Only its owner: created at registration, then only photoURL |
+// |                  | photoURL, for the chat search         |                      |       |
+// | userChats/{uid}  | That person's chat list, one entry    | Only its owner       | The owner; the other person in a chat can change only that chat's entry |
+// |                  | per chat, keyed by chat ID            |                      |       |
+// | chats/{chatId}   | All messages of one chat              | Only the two in it   | Created empty, then one new message at a time, sent as yourself |
+//
+// Nothing can be deleted, earlier messages can't change, and every other
+// collection is closed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // A chat's ID is the two people's Firebase uids joined, the larger one
+    // first, as chatIdOf() in CLIENT/src/context/chatContext.js builds it.
+    function chatIdOf(a, b) {
+      return a > b ? a + b : b + a;
+    }
+
+    // True if the signed-in user is one of the two people in this chat.
+    function isInChat(chatId) {
+      let other = chatId.replace(request.auth.uid, '');
+      return other != chatId
+          && other.size() > 0
+          && chatId == chatIdOf(request.auth.uid, other);
+    }
+
+    // True if the update adds exactly one message, sent by the signed-in
+    // user, and leaves every earlier message as it was.
+    function addsOneOwnMessage(before, after) {
+      let msg = after[after.size() - 1];
+      return after.size() == before.size() + 1
+          && after.hasAll(before)
+          && msg.keys().hasOnly(['id', 'text', 'senderId', 'date', 'img'])
+          && msg.senderId == request.auth.uid
+          && msg.id is string
+          && msg.text is string
+          && msg.text.size() <= 5000
+          && msg.date is timestamp
+          && (!('img' in msg) || msg.img is string);
+    }
+
+    // ---- users: one per account. The chat search looks people up by displayName. ----
+    match /users/{userId} {
+      allow get, list: if signedIn();
+      allow create: if signedIn()
+                    && request.auth.uid == userId
+                    && request.resource.data.uid == userId
+                    && request.resource.data.keys().hasOnly(['uid', 'displayName', 'photoURL'])
+                    && request.resource.data.displayName is string
+                    && request.resource.data.displayName.size() <= 45;
+      allow update: if signedIn()
+                    && request.auth.uid == userId
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['photoURL']);
+    }
+
+    // ---- userChats: each person's chat list, one entry per chat, keyed by chat ID ----
+    match /userChats/{userId} {
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn()
+                    && request.auth.uid == userId
+                    && request.resource.data.keys().size() == 0;
+      // The owner can change their own list. The other person in a chat can
+      // change only that chat's entry, and must stay listed as themselves in it.
+      allow update: if signedIn() && (
+        request.auth.uid == userId
+        || (request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly([chatIdOf(request.auth.uid, userId)])
+            && request.resource.data[chatIdOf(request.auth.uid, userId)].userInfo.uid == request.auth.uid)
+      );
+    }
+
+    // ---- chats: one document per pair of people, holding all their messages ----
+    match /chats/{chatId} {
+      allow get: if signedIn() && isInChat(chatId);
+      allow create: if signedIn() && isInChat(chatId)
+                    && request.resource.data.keys().hasOnly(['messages'])
+                    && request.resource.data.messages.size() == 0;
+      allow update: if signedIn() && isInChat(chatId)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['messages'])
+                    && addsOneOwnMessage(resource.data.messages, request.resource.data.messages);
+    }
+  }
+}
