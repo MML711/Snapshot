@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
+    <img src="docs/logo-light.png" alt="Snapshot logo: a white camera shutter on a blue-to-violet square, and the word Snapshot" width="260">
+  </picture>
+</p>
+
 # Snapshot
 
 A full-stack social media app: share posts and stories, like and comment, follow people, and chat in real time.
@@ -10,7 +17,7 @@ Snapshot is built with a **React** front end, a **Node.js/Express** REST API bac
 ## Features
 
 - **Accounts**: register and log in. Passwords are hashed with bcrypt, and the API is protected by JSON Web Tokens that expire after 15 hours.
-- **Feed**: publish posts with text and an image, and delete your own posts.
+- **Feed**: everyone's posts, newest first. Post text, a picture or both, and delete your own posts.
 - **Likes and comments** on every post, with counts; delete your own comments.
 - **Stories**: upload image stories, view them full size, and delete your own.
 - **Profiles**: cover photo, profile picture, city and website, all editable by the owner.
@@ -50,8 +57,8 @@ Everyone in them is one of the made-up [demo people](#6-add-demo-data-optional).
 
 | Layer    | Technologies |
 | -------- | ------------ |
-| Frontend | React 18, React Router 7, TanStack Query 4, Axios, Sass, Material UI icons, Moment.js |
-| Backend  | Node.js, Express 4, mysql2, JSON Web Tokens, bcryptjs |
+| Frontend | React 18 (Create React App), React Router 7, TanStack Query 4, Axios, Sass, Material UI icons, Moment.js |
+| Backend  | Node.js 22, Express 4, mysql2, JSON Web Tokens, bcryptjs, express-rate-limit |
 | Database | MySQL 8 |
 | Cloud    | Firebase Authentication, Cloud Firestore, Cloud Storage |
 
@@ -246,7 +253,7 @@ All endpoints are prefixed with `/api`. Everything except `/auth/*` requires a v
 | `GET` | `/users/find/:userId` | Get a user's profile (the email only for your own) |
 | `GET` | `/users/by-username/:username` | The same, found by username (the chat stores only usernames) |
 | `PUT` | `/users` | Update your own profile; only the fields sent change |
-| `GET` | `/posts?userId=` | List posts, newest first, each with its author's name, username and picture and its `commentCount`; pass `userId` for one user's posts |
+| `GET` | `/posts?userId=` | The home feed: everyone's posts, newest first, each with its author's name, username and picture and its `commentCount`; pass `userId` for one user's posts |
 | `POST` | `/posts` | Create a post (text, an image, or both) |
 | `DELETE` | `/posts/:id` | Delete your own post |
 | `GET` | `/comments?postId=` | List a post's comments |
@@ -308,20 +315,30 @@ Snapshot/
 │   ├── validate.js         Input checks shared by the controllers
 │   ├── index.js            Entry point: middleware, CORS and routes
 │   └── .env.example        API configuration template
-├── docs/screenshots/       The pictures and GIFs in this README
+├── docs/                   The logo, screenshots and GIFs in this README
 ├── firebase/               Firestore and Storage security rules
 └── CLIENT/                 React single-page app
-    ├── public/
+    ├── public/             The page and its tab icons
     ├── src/
     │   ├── components/     Posts, comments, stories, chat, sidebars, ...
     │   ├── context/        Auth, Firebase auth, chat and theme state
     │   ├── pages/          Home, profile, friends, gallery, chat, login, register
+    │   ├── utils/          Uploads, times, chat helpers, error messages and form limits
     │   ├── axios.js        API client that attaches the JWT to each request
     │   ├── firebase.js     Firebase app, Auth, Firestore and Storage
     │   ├── firebaseConfig.json  The Firebase project's web settings
     │   └── App.js          Routes and the protected layout
     └── .env.example        Client configuration template
 ```
+
+## Deployment
+
+The database, the API and the client are deployed separately:
+
+- **Database:** create a hosted MySQL 8 database and apply [API/db/schema.sql](API/db/schema.sql) to it, for example with `mysql -h <host> -u <user> -p <database> < API/db/schema.sql`. It only creates tables that are missing, so it's safe to apply again after an update. For the demo people, run `npm run db:seed` in `API` with `NODE_ENV=production` and `MYSQL_DATABASE_URL` set.
+- **API:** set `NODE_ENV=production`, `MYSQL_DATABASE_URL`, `JWT_SECRET_KEY`, `CLIENT_URL` (the deployed client's address) and, behind the host's proxy, `TRUST_PROXY=1`. Most hosts set `PORT` themselves. Start it with `npm start`.
+- **Client:** set `REACT_APP_SERVER_URL` to the deployed API's address *before* running `npm run build`, because Create React App writes it into the bundle. Serve `CLIENT/build/` from any static host, answering unknown paths with `index.html`, so that links such as `/profile/3` work when opened directly.
+- **Firebase:** nothing to deploy. The client uses the project in `CLIENT/src/firebaseConfig.json`, protected by the rules in [firebase/](firebase/).
 
 ## Troubleshooting
 
@@ -333,15 +350,23 @@ Snapshot/
 | `ER_BAD_DB_ERROR` | The database does not exist yet: run `npm run db:setup` in `API` (step 3). |
 | `ECONNREFUSED` on port 3306 | The MySQL server is not running. |
 
-## Credits and license
+## Credits
 
-Snapshot began as two [Lama Dev](https://github.com/safak) YouTube tutorials, built by following along: a social media app (React, Express, MySQL) and a real-time chat (React, Firebase). They were combined into one app, then reworked with bug and security fixes and a simpler setup.
+Snapshot began as two YouTube tutorials by [Lama Dev](https://www.youtube.com/@LamaDev) ([GitHub](https://github.com/safak)), built by following along:
+
+- [React Node.js MySQL Social Media App Tutorial | Full Stack Social Network App](https://www.youtube.com/watch?v=1EuNnZEp2sQ): the social media app, with React, Express and MySQL
+- [Chat App using React and Firebase | Realtime Private Chat Application](https://www.youtube.com/watch?v=k4mjF4sPITE): the real-time chat, with React and Firebase
+
+They were combined into one app, where one sign-up creates both the MySQL account and the Firebase account the chat uses, and later reworked with security and bug fixes, a simpler setup, demo data and a new design.
 
 The demo data's photos are free photos from [Unsplash](https://unsplash.com), and its profile pictures are public-domain (CC0) illustrations from Lisa Wischofsky's Lorelei style; [API/db/demo/CREDITS.md](API/db/demo/CREDITS.md) credits each one.
+
+## License
 
 Released under the [MIT License](LICENSE). Lama Dev publishes the tutorial code without a license, so the MIT License covers the changes and additions made in this repository, not the parts that come from the tutorials.
 
 ## Author
 
-**MML711** · [GitHub](https://github.com/MML711)
-<!-- Add LinkedIn / portfolio links here. -->
+[@MML711](https://github.com/MML711)
+
+Built in 2023 and 2024; in 2026 I reworked its security, reliability, design and documentation with the help of Claude Code.
