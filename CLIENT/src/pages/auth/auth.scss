@@ -1,8 +1,9 @@
 @import "../../style.scss";
 
 // Log in and Create an account: one card with the form on one side and a
-// brand panel on the other (a photo under the brand gradient). They follow
-// the theme like every other page; the colours are in one block at the end.
+// brand panel on the other (a photo under a light wash of the brand
+// gradient). They follow the theme like every other page; the colours are
+// in one block at the end.
 //
 // Below 961px the card is one column, the form first and the brand panel a
 // short band under it: side by side, the big heading needs about 430px, and
@@ -45,6 +46,8 @@ $light: map-get($themes, light);
   .brand {
     gap: 22px;
     color: #fff;
+    // Readable on the brighter parts of the photo.
+    text-shadow: 0 2px 18px rgba(15, 23, 41, 0.35);
     background-size: cover;
     background-position: center;
 
@@ -84,6 +87,7 @@ $light: map-get($themes, light);
       color: map-get($light, brandText);
       font-size: 15px;
       font-weight: 700;
+      text-shadow: none;
 
       &:hover {
         background-color: #eef1ff;
@@ -92,12 +96,12 @@ $light: map-get($themes, light);
   }
 
   &.login .brand {
-    background-image: linear-gradient(150deg, rgba(82, 113, 255, 0.9), rgba(123, 97, 255, 0.78)),
+    background-image: linear-gradient(150deg, rgba(82, 113, 255, 0.6), rgba(123, 97, 255, 0.42)),
       url("https://images.pexels.com/photos/3228727/pexels-photo-3228727.jpeg?auto=compress&cs=tinysrgb&w=1600");
   }
 
   &.register .brand {
-    background-image: linear-gradient(150deg, rgba(123, 97, 255, 0.82), rgba(82, 113, 255, 0.9)),
+    background-image: linear-gradient(150deg, rgba(123, 97, 255, 0.45), rgba(82, 113, 255, 0.6)),
       url("https://images.pexels.com/photos/4881619/pexels-photo-4881619.jpeg?auto=compress&cs=tinysrgb&w=1600");
   }
 
