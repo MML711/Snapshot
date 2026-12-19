@@ -65,17 +65,13 @@
     padding: 12px 12px 20px;
   }
 
+  // Every page is the same width, so the column on the right stays in the
+  // same place from page to page.
   .page {
     flex: 1;
     min-width: 0;
-    max-width: 1000px;
+    max-width: 620px;
   }
-}
-
-// The home feed and profiles are one narrow column.
-.on-home .main .page,
-.on-profile .main .page {
-  max-width: 620px;
 }
 
 // A page's title, with a line under it (Friends, Gallery).
