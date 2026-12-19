@@ -5,7 +5,7 @@ A full-stack social media app: share posts and stories, like and comment, follow
 Snapshot is built with a **React** front end, a **Node.js/Express** REST API backed by **MySQL**, and **Firebase** for image storage and real-time messaging.
 
 <!-- Live demo: add the deployed URL here once it is online. -->
-<!-- Screenshot: add an image or GIF of the app here, e.g. ![Snapshot home feed](docs/screenshot.png) -->
+![Snapshot's home feed: stories along the top, the box for a new post, and a post with a photo, with suggestions and recent chats in the right column](docs/screenshots/home-light.png)
 
 ## Features
 
@@ -19,6 +19,32 @@ Snapshot is built with a **React** front end, a **Node.js/Express** REST API bac
 - **Real-time chat**: one-to-one conversations with text and image messages that update live. Messages are grouped by sender, with the day and time at the start of each conversation, and a panel shows who you're talking to and the photos you've shared. Your latest chats also show beside the feed.
 - **Light and dark themes**: System follows the device's setting, or choose Light or Dark; remembered between visits. The login and register pages follow it too.
 - **Works on any screen**: a sidebar on computers that folds to icons on tablets, and a tab bar on phones.
+
+## Screenshots
+
+Everyone in them is one of the made-up [demo people](#6-add-demo-data-optional).
+
+**Posting a photo, then liking a friend's post and commenting on it**
+
+![Maya types a post, adds a photo of a coastline and posts it; it appears at the top of her feed. She scrolls down, likes Amara's post and leaves a comment, which appears straight away](docs/screenshots/create-post.gif)
+
+**Real-time chat: each message appears on the other phone as it's sent**
+
+<p align="center">
+  <img src="docs/screenshots/chat.gif" width="600" alt="Two phones side by side, Maya's and Jonah's. Maya sends a message and it appears on Jonah's phone a moment later; Jonah replies and his message appears on Maya's">
+</p>
+
+**Chat on a computer, with the panel about the other person open**
+
+![The chat page: the list of conversations, the conversation with Amara grouped by day, and a panel with her profile and the photos shared in the chat](docs/screenshots/chat.png)
+
+| A profile | Dark mode |
+| --- | --- |
+| ![Amara's profile: cover photo, profile picture, city, website and a Follow button, above her posts](docs/screenshots/profile.png) | ![The home feed in dark mode](docs/screenshots/home-dark.png) |
+
+**On phones**
+
+![Three phone screens: the home feed, a profile and a conversation, each with the app's phone layout](docs/screenshots/phones.png)
 
 ## Tech stack
 
@@ -281,6 +307,7 @@ Snapshot/
 │   ├── validate.js         Input checks shared by the controllers
 │   ├── index.js            Entry point: middleware, CORS and routes
 │   └── .env.example        API configuration template
+├── docs/screenshots/       The pictures and GIFs in this README
 └── CLIENT/                 React single-page app
     ├── public/
     ├── src/
