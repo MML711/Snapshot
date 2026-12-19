@@ -25,7 +25,7 @@ import Gallery from "./pages/gallery/Gallery";
 import Friends from "./pages/friends/Friends";
 
 // Everything below is created once, outside any component. Created inside
-// App, as before, each change to the logged-in user or dark mode made a new
+// App, as before, each change to the logged-in user or the theme made a new
 // router and layout, and React rebuilt the whole page: open dialogs closed,
 // typed text was lost and every list loaded again.
 
@@ -35,23 +35,20 @@ import Friends from "./pages/friends/Friends";
 // beside a folded menu, with no column on the right; on phones, an open
 // conversation ("chat-open") hides the bars and gets the whole screen.
 const Layout = () => {
-  const { darkMode } = useContext(DarkModeContext);
   const { data: chat } = useContext(ChatContext);
   const page = useLocation().pathname.split("/")[1] || "home";
   const onChat = page === "chat";
 
   return (
-    <div className={`theme-${darkMode ? "dark" : "light"}`}>
-      <div className={`app on-${page}${onChat && chat.chatId ? " chat-open" : ""}`}>
-        <NavBar />
-        <LeftBar compact={onChat} />
-        <main className="main">
-          <div className="page">
-            <Outlet />
-          </div>
-          {!onChat && <RightBar />}
-        </main>
-      </div>
+    <div className={`app on-${page}${onChat && chat.chatId ? " chat-open" : ""}`}>
+      <NavBar />
+      <LeftBar compact={onChat} />
+      <main className="main">
+        <div className="page">
+          <Outlet />
+        </div>
+        {!onChat && <RightBar />}
+      </main>
     </div>
   );
 };
@@ -81,10 +78,16 @@ const router = createBrowserRouter([
   { path: "/register", element: <Register /> },
 ]);
 
+// Every page, logged in or not, gets the chosen theme (System, Light or
+// Dark). The router stays the same object when it changes, so nothing is
+// rebuilt. Dialogs add the class again, as they open outside this.
 function App() {
+  const { darkMode } = useContext(DarkModeContext);
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <div className={`theme-${darkMode ? "dark" : "light"}`}>
+        <RouterProvider router={router} />
+      </div>
     </QueryClientProvider>
   );
 }

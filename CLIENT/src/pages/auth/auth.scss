@@ -1,14 +1,14 @@
 @import "../../style.scss";
 
 // Log in and Create an account: one card with the form on one side and a
-// brand panel on the other (a photo under the brand gradient). They're
-// outside the app's frame and always light (the root carries
-// "theme-light", so the logo gets its colours).
+// brand panel on the other (a photo under the brand gradient). They follow
+// the theme like every other page; the colours are in one block at the end.
 //
 // Below 961px the card is one column, the form first and the brand panel a
 // short band under it: side by side, the big heading needs about 430px, and
 // pushed the form out of the card.
 
+// The brand panel's button is white on the photo in both themes.
 $light: map-get($themes, light);
 
 .auth {
@@ -18,8 +18,6 @@ $light: map-get($themes, light);
   justify-content: center;
   padding: 32px 20px;
   box-sizing: border-box;
-  background-color: map-get($light, bgSoft);
-  color: map-get($light, textColor);
 
   .card {
     display: flex;
@@ -28,8 +26,7 @@ $light: map-get($themes, light);
     min-height: 600px;
     border-radius: 24px;
     overflow: hidden;
-    background-color: map-get($light, bg);
-    border: 1px solid map-get($light, border);
+    border: 1px solid transparent;
     box-shadow: 0 24px 64px rgba(15, 23, 41, 0.1);
   }
 
@@ -128,19 +125,12 @@ $light: map-get($themes, light);
       border: 1px solid transparent;
       border-radius: 12px;
       box-sizing: border-box;
-      background-color: map-get($light, surface);
-      color: map-get($light, textColor);
       font: inherit;
       font-size: 15px;
       outline: none;
 
-      &::placeholder {
-        color: map-get($light, faint);
-      }
-
       &:focus {
         border-color: $brand;
-        background-color: #fff;
       }
     }
 
@@ -170,13 +160,6 @@ $light: map-get($themes, light);
       font-size: 14px;
     }
 
-    .error {
-      color: map-get($light, danger);
-    }
-
-    .notice {
-      color: #188038;
-    }
   }
 
   // Register's optional pictures: two chips, each showing the chosen picture.
@@ -192,8 +175,6 @@ $light: map-get($themes, light);
       height: 44px;
       padding: 0 16px 0 6px;
       border-radius: 999px;
-      background-color: map-get($light, brandSoft);
-      color: map-get($light, brandText);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -210,7 +191,6 @@ $light: map-get($themes, light);
       .placeholder {
         display: grid;
         place-items: center;
-        background-color: #fff;
 
         svg {
           font-size: 19px;
@@ -262,4 +242,54 @@ $light: map-get($themes, light);
       padding-right: 22px;
     }
   }
+}
+
+// ---------------------------------------------------------------- colours
+
+.auth {
+  @include themify($themes) {
+    background-color: themed(bgSoft);
+    color: themed(textColor);
+
+    .card {
+      background-color: themed(bg);
+      border-color: themed(border);
+    }
+
+    .formPanel {
+      input {
+        background-color: themed(surface);
+        color: themed(textColor);
+
+        &::placeholder {
+          color: themed(faint);
+        }
+
+        &:focus {
+          background-color: themed(bg);
+        }
+      }
+
+      .error {
+        color: themed(danger);
+      }
+    }
+
+    .pic label {
+      background-color: themed(brandSoft);
+      color: themed(brandText);
+
+      .placeholder {
+        background-color: themed(bg);
+      }
+    }
+  }
+}
+
+.theme-light .auth .notice {
+  color: #188038;
+}
+
+.theme-dark .auth .notice {
+  color: #81c995;
 }

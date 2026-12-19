@@ -136,7 +136,7 @@ const Register = () => {
   };
 
   return (
-    <div className="auth register theme-light">
+    <div className="auth register">
       <div className="card">
         <div className="panel formPanel">
           <Logo />

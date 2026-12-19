@@ -21,7 +21,7 @@
 
   .item,
   .newPost,
-  .darkMode {
+  .themeButton {
     width: 48px;
     height: 48px;
     padding: 0;
@@ -32,10 +32,14 @@
     margin: 14px 0 0;
   }
 
-  .switch,
+  .themeChoice,
   .me img,
   .me .names {
     display: none;
+  }
+
+  .themeButton {
+    display: inline-grid;
   }
 
   .me {
@@ -131,57 +135,21 @@
       }
     }
 
-    .darkMode {
-      @include bare-button;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      height: 46px;
-      padding: 0 12px;
+    // The theme, kept at the bottom above you and Log out.
+    .theme {
       margin-top: auto;
+      padding: 0 2px 4px;
+    }
+
+    // Only in the folded menu (below).
+    .themeButton {
+      @include icon-button;
+      display: none;
       border-radius: 12px;
-      font-weight: 600;
-      font-size: 15px;
-      text-align: left;
 
       &:hover {
         background-color: themed(surface);
         color: themed(textColor);
-      }
-
-      .label {
-        flex: 1;
-      }
-    }
-
-    .switch {
-      position: relative;
-      width: 38px;
-      height: 22px;
-      flex-shrink: 0;
-      border-radius: 999px;
-      background-color: themed(border);
-      transition: background-color 0.2s;
-
-      &::after {
-        content: "";
-        position: absolute;
-        top: 3px;
-        left: 3px;
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        background-color: white;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-        transition: left 0.2s;
-      }
-    }
-
-    .darkMode[aria-checked="true"] .switch {
-      background-color: $brand;
-
-      &::after {
-        left: 19px;
       }
     }
 
@@ -247,7 +215,7 @@
       @include folded;
     }
 
-    // Phones: the tab bar along the bottom, with the pages only. Dark mode
+    // Phones: the tab bar along the bottom, with the pages only. The theme
     // and Log out are in the top bar, and the box for new posts is at the top
     // of the home page.
     @include phone {
@@ -267,7 +235,7 @@
 
       .appLogo,
       .newPost,
-      .darkMode,
+      .theme,
       .me {
         display: none;
       }

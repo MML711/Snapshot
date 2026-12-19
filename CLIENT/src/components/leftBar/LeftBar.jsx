@@ -10,20 +10,19 @@ import PhotoLibraryRoundedIcon from "@mui/icons-material/PhotoLibraryRounded";
 import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
 import ChatBubbleRoundedIcon from "@mui/icons-material/ChatBubbleRounded";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
-import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import { AuthContext } from "../../context/authContext";
-import { DarkModeContext } from "../../context/darkModeContext";
 import { avatarOf } from "../../utils/images";
 import Logo from "../logo/Logo";
+import { ThemeButton, ThemeChoice } from "../theme/ThemeChoice";
 
-// The menu down the left side: the pages, New post, dark mode, and who's
-// logged in with Log out. It folds to icons on tablets and on the Messages
-// page (`compact`), and on phones it's the tab bar along the bottom (the
-// top bar then holds dark mode and Log out).
+// The menu down the left side: the pages, New post, the theme (System,
+// Light or Dark), and who's logged in with Log out. It folds to icons on
+// tablets and on the Messages page (`compact`), where the theme is one
+// button that moves to the next choice. On phones it's the tab bar along the
+// bottom (the top bar then holds the theme and Log out).
 const LeftBar = ({ compact }) => {
   const { currentUser, logout } = useContext(AuthContext);
-  const { darkMode, toggle } = useContext(DarkModeContext);
   const navigate = useNavigate();
 
   const pages = [
@@ -75,17 +74,10 @@ const LeftBar = ({ compact }) => {
         <AddRoundedIcon />
         <span className="label">New post</span>
       </button>
-      <button
-        className="darkMode"
-        role="switch"
-        aria-checked={darkMode}
-        onClick={toggle}
-        title="Dark mode"
-      >
-        <DarkModeOutlinedIcon />
-        <span className="label">Dark mode</span>
-        <span className="switch" aria-hidden="true" />
-      </button>
+      <div className="theme">
+        <ThemeChoice />
+        <ThemeButton />
+      </div>
       <div className="me">
         <img src={avatarOf(currentUser.profilePic)} alt="" />
         <div className="names">

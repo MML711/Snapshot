@@ -56,7 +56,7 @@ const Login = () => {
   };
 
   return (
-    <div className="auth login theme-light">
+    <div className="auth login">
       <div className="card">
         <div className="panel brand">
           <h1>Hello There.</h1>
