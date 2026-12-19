@@ -17,7 +17,7 @@ Snapshot is built with a **React** front end, a **Node.js/Express** REST API bac
 - **Follow system**: follow and unfollow people, get "Suggestions for you" (saying who you know follows them), and see everyone you follow on the Friends page.
 - **Gallery**: every image a user has shared in posts and stories, in one grid.
 - **Real-time chat**: one-to-one conversations with text and image messages that update live. Messages are grouped by sender, with the day and time at the start of each conversation, and a panel shows who you're talking to and the photos you've shared. Your latest chats also show beside the feed.
-- **Dark mode**, remembered between visits.
+- **Light and dark themes**: System follows the device's setting, or choose Light or Dark; remembered between visits. The login and register pages follow it too.
 - **Works on any screen**: a sidebar on computers that folds to icons on tablets, and a tab bar on phones.
 
 ## Tech stack
@@ -285,7 +285,7 @@ Snapshot/
     ├── public/
     ├── src/
     │   ├── components/     Posts, comments, stories, chat, sidebars, ...
-    │   ├── context/        Auth, Firebase auth, chat and dark-mode state
+    │   ├── context/        Auth, Firebase auth, chat and theme state
     │   ├── pages/          Home, profile, friends, gallery, chat, login, register
     │   ├── axios.js        API client that attaches the JWT to each request
     │   ├── firebase.js     Firebase app, Auth, Firestore and Storage
