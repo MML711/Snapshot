@@ -1,0 +1,11 @@
+// Rules shared by the whole app, imported once in App.js. style.scss holds
+// only variables and mixins, because every component's stylesheet imports it.
+
+.form-error {
+  color: #d93025;
+  font-size: 13px;
+}
+
+.theme-dark .form-error {
+  color: #ff8a80;
+}

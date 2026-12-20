@@ -1,0 +1,270 @@
+# Snapshot
+
+A full-stack social media app: share posts and stories, like and comment, follow people, and chat in real time.
+
+Snapshot is built with a **React** front end, a **Node.js/Express** REST API backed by **MySQL**, and **Firebase** for image storage and real-time messaging.
+
+<!-- Live demo: add the deployed URL here once it is online. -->
+<!-- Screenshot: add an image or GIF of the app here, e.g. ![Snapshot home feed](docs/screenshot.png) -->
+
+## Features
+
+- **Accounts**: register and log in. Passwords are hashed with bcrypt, and the API is protected by JSON Web Tokens that expire after 15 hours.
+- **Feed**: publish posts with text and an image, and delete your own posts.
+- **Likes and comments** on every post.
+- **Stories**: upload image stories, view them full size, and delete your own.
+- **Profiles**: cover photo, profile picture, city and website, all editable by the owner.
+- **Follow system**: follow and unfollow people, get "Suggestions for you", and see everyone you follow on the Friends page.
+- **Gallery**: every image a user has shared in posts and stories, in one grid.
+- **Real-time chat**: one-to-one conversations with text and image messages that update live.
+- **Dark mode**, remembered between visits, and a collapsible sidebar.
+
+## Tech stack
+
+| Layer    | Technologies |
+| -------- | ------------ |
+| Frontend | React 18, React Router 6, TanStack Query 4, Axios, Sass, Material UI icons, Moment.js |
+| Backend  | Node.js, Express 4, mysql2, JSON Web Tokens, bcryptjs |
+| Database | MySQL 8 |
+| Cloud    | Firebase Authentication, Cloud Firestore, Cloud Storage |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Client["React client<br/>localhost:3000"]
+    API["Express API<br/>localhost:7000"]
+    DB[("MySQL")]
+
+    subgraph Firebase
+        Auth["Authentication"]
+        Firestore["Firestore<br/>chat messages"]
+        Storage["Storage<br/>images"]
+    end
+
+    Client -- "REST + JWT" --> API
+    API --> DB
+    Client --> Auth
+    Client <-- "live updates" --> Firestore
+    Client -- "uploads" --> Storage
+```
+
+Each part of the system does the job it is best at:
+
+- **Express API + MySQL** hold the relational data: users, posts, comments, likes, follows and stories.
+- **Firebase Storage** holds image files. The client uploads an image directly to Storage, then sends the resulting download URL to the API, which saves it with the post, story or profile.
+- **Firebase Authentication + Firestore** power the chat. Registering creates a Firebase account alongside the MySQL account, and conversations live in Firestore so new messages appear instantly through real-time listeners.
+
+### How authentication works
+
+1. The user logs in with email and password; the API checks the password against the bcrypt hash in MySQL. Failed logins are limited ([API/middleware/rateLimits.js](API/middleware/rateLimits.js)): after 10 for one account, or 50 from one address, within 15 minutes, the API answers 429 until the time is up. Successful logins don't count.
+2. The API returns a JWT signed with `JWT_SECRET_KEY`, valid for 15 hours.
+3. The client stores the token, and an Axios interceptor ([CLIENT/src/axios.js](CLIENT/src/axios.js)) attaches it to every request in an `accessToken` header. When the token expires (at the time written in the token), or the API stops accepting it, the client signs out of both the API and Firebase, and the login page says whether the session expired or ended.
+4. One middleware ([API/middleware/auth.js](API/middleware/auth.js)) verifies the token on every route except register and login, and checks that its account still exists, so a deleted account's token stops working at once. Handlers take the user's ID from the token, never from the request, so users can only edit or delete their own content.
+5. Firebase Security Rules protect the chat: only the two people in a conversation can read it, and uploads must be signed-in images under 10 MB.
+
+## Getting started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) 18 or newer, with npm
+- [MySQL](https://dev.mysql.com/downloads/mysql/) 8
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/MML711/Snapshot.git
+cd Snapshot
+```
+
+### 2. Create the database
+
+Make sure your MySQL server is running, then create the `snapshot` database and its tables from [API/schema.sql](API/schema.sql):
+
+```bash
+mysql -u root -p -e "source API/schema.sql"
+```
+
+The script is safe to run again: it never drops existing tables or data.
+
+### 3. Configure the API
+
+```bash
+cp API/.env.example API/.env
+```
+
+Then open `API/.env` and fill it in:
+
+| Variable             | Description | Example |
+| -------------------- | ----------- | ------- |
+| `PORT`               | Port the API listens on | `7000` |
+| `CLIENT_URL`         | Origin of the React client, the only site allowed to call the API from a browser (CORS). No trailing slash. If it's missing, no site is allowed. | `http://localhost:3000` |
+| `JWT_SECRET_KEY`     | Secret used to sign tokens. Any long random string. | see below |
+| `MYSQL_HOST`         | MySQL host | `localhost` |
+| `MYSQL_USER`         | MySQL user | `root` |
+| `MYSQL_PASSWORD`     | That user's password | |
+| `MYSQL_DATABASE`     | Database name | `snapshot` |
+| `TRUST_PROXY`        | Hosting only: the number of proxies in front of the API (usually `1`), so login limits count each visitor's own address. Leave it unset locally. | `1` |
+| `NODE_ENV`           | Set to `production` to connect with `MYSQL_DATABASE_URL` instead | |
+| `MYSQL_DATABASE_URL` | Production only: full connection URL | `mysql://user:pass@host:3306/snapshot` |
+
+To generate a JWT secret:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+### 4. Configure the client
+
+```bash
+cp CLIENT/.env.example CLIENT/.env
+```
+
+| Variable               | Description | Example |
+| ---------------------- | ----------- | ------- |
+| `REACT_APP_SERVER_URL` | Base URL of the API, without `/api` | `http://localhost:7000` |
+
+### 5. Install and run
+
+Run the API and the client in two separate terminals.
+
+**Terminal 1: API**
+
+```bash
+cd API
+npm install
+npm start
+```
+
+You should see `API Server now listening on port 7000`. The server restarts automatically when you edit a file.
+
+**Terminal 2: client**
+
+```bash
+cd CLIENT
+npm install
+npm start
+```
+
+The app opens at [http://localhost:3000](http://localhost:3000).
+
+### 6. Create an account
+
+Sign up on the **Register** page rather than inserting users into MySQL by hand: registration also creates the Firebase account that chat relies on. Register a second account in another browser (or a private window) to try following, comments and chat between two users.
+
+### Using your own Firebase project
+
+The client is preconfigured with the project's Firebase app in [CLIENT/src/firebase.js](CLIENT/src/firebase.js). To use your own instead:
+
+1. Create a project in the [Firebase console](https://console.firebase.google.com/) and add a web app.
+2. Enable **Authentication** with the Email/Password provider, **Cloud Firestore** and **Cloud Storage**.
+3. Replace the `firebaseConfig` object in `CLIENT/src/firebase.js` with your app's configuration.
+
+## Available scripts
+
+| Location | Command         | What it does |
+| -------- | --------------- | ------------ |
+| `API`    | `npm start`     | Starts the API with nodemon (auto-restart on changes) |
+| `CLIENT` | `npm start`     | Starts the React development server on port 3000 |
+| `CLIENT` | `npm run build` | Builds an optimized production bundle into `CLIENT/build` |
+| `CLIENT` | `npm test`      | Runs the client test runner in watch mode |
+
+## API reference
+
+All endpoints are prefixed with `/api`. Everything except `/auth/*` requires a valid JWT in the `accessToken` request header.
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| `POST` | `/auth/register` | Create an account |
+| `POST` | `/auth/login` | Log in; returns `{ accessToken, info }` |
+| `POST` | `/auth/logout` | Log out |
+| `GET` | `/users/find/:userId` | Get a user's profile (the email only for your own) |
+| `PUT` | `/users` | Update your own profile; only the fields sent change |
+| `GET` | `/posts?userId=` | List posts, newest first; pass `userId` for one user's posts |
+| `POST` | `/posts` | Create a post (text, an image, or both) |
+| `DELETE` | `/posts/:id` | Delete your own post |
+| `GET` | `/comments?postId=` | List a post's comments |
+| `POST` | `/comments` | Comment on a post |
+| `DELETE` | `/comments/:id` | Delete your own comment |
+| `GET` | `/likes?postId=` | List the IDs of users who liked a post |
+| `POST` | `/likes` | Like a post |
+| `DELETE` | `/likes?postId=` | Unlike a post |
+| `GET` | `/relationships?followedUserId=` | List the IDs of a user's followers |
+| `POST` | `/relationships` | Follow a user |
+| `DELETE` | `/relationships?userId=` | Unfollow a user |
+| `GET` | `/stories` | Your stories and those of people you follow, newest first |
+| `POST` | `/stories` | Add a story |
+| `DELETE` | `/stories/:id` | Delete your own story |
+| `GET` | `/items/pictures/:userId` | All images a user has shared |
+| `GET` | `/items/friends/:userId` | Users that a user follows |
+| `GET` | `/items/suggestions/:userId` | Users that a user does not follow yet |
+
+Errors come back as a JSON string with a status code the client can act on:
+
+| Status | When |
+| ------ | ---- |
+| `400` | Invalid input, such as a missing field, a password under 8 characters, or following yourself |
+| `401` | Not logged in, an expired token, a deleted account, or a wrong email or password (the same message for both) |
+| `403` | Deleting someone else's post, comment or story |
+| `404` | The user, post, comment or story doesn't exist |
+| `409` | A taken username or email, or liking or following twice |
+| `429` | Too many failed logins: 10 for one account, or 50 from one address, within 15 minutes |
+| `500` | Anything unexpected. Details are logged on the server, never sent to the browser |
+
+## Database
+
+```mermaid
+erDiagram
+    users ||--o{ posts : writes
+    users ||--o{ comments : writes
+    users ||--o{ likes : gives
+    users ||--o{ stories : shares
+    users ||--o{ relationships : "follows (followerUserId)"
+    users ||--o{ relationships : "is followed (followedUserId)"
+    posts ||--o{ comments : has
+    posts ||--o{ likes : receives
+```
+
+The full definition, with constraints and indexes, is in [API/schema.sql](API/schema.sql). Deleting a user or a post cascades to the rows that depend on it, and a user can like a post or follow another user only once.
+
+## Project structure
+
+```
+Snapshot/
+├── API/                    Express REST API
+│   ├── controllers/        Request handlers and SQL queries
+│   ├── middleware/         JWT check, login limits and central error handling
+│   ├── routes/             One router per resource
+│   ├── connect.js          MySQL connection pool
+│   ├── rules.js            Length limits and formats, the same as CLIENT/src/utils/rules.js
+│   ├── validate.js         Input checks shared by the controllers
+│   ├── index.js            Entry point: middleware, CORS and routes
+│   ├── schema.sql          Database schema
+│   └── .env.example        API configuration template
+└── CLIENT/                 React single-page app
+    ├── public/
+    ├── src/
+    │   ├── components/     Posts, comments, stories, chat, sidebars, ...
+    │   ├── context/        Auth, Firebase auth, chat and dark-mode state
+    │   ├── pages/          Home, profile, friends, gallery, chat, login, register
+    │   ├── axios.js        API client that attaches the JWT to each request
+    │   ├── firebase.js     Firebase app, Auth, Firestore and Storage
+    │   └── App.js          Routes and the protected layout
+    └── .env.example        Client configuration template
+```
+
+## Troubleshooting
+
+| Problem | Fix |
+| ------- | --- |
+| Browser console shows a CORS error | `CLIENT_URL` in `API/.env` must match the client's address exactly, with no trailing slash. Restart the API after changing it. |
+| Requests go to `undefined/api/...` | `CLIENT/.env` is missing, or the client was started before it was created. Stop the client and run `npm start` again. |
+| `ER_ACCESS_DENIED_ERROR` | Check `MYSQL_USER` and `MYSQL_PASSWORD` in `API/.env`. |
+| `ER_BAD_DB_ERROR` | The database does not exist yet: run step 2. |
+| `ECONNREFUSED` on port 3306 | The MySQL server is not running. |
+
+## Author
+
+**MML711** · [GitHub](https://github.com/MML711)
+<!-- Add LinkedIn / portfolio links here. -->

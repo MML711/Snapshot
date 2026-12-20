@@ -16,7 +16,9 @@
     .wrapper {
       margin: auto;
       width: 15vw;
-      height: 40vh;
+      // Never too narrow to use on a phone; as tall as its content, so the
+      // Add button stays inside.
+      min-width: 240px;
       background-color: themed(bg);
       padding: 40px;
       z-index: 999;
@@ -60,11 +62,14 @@
             align-items: center;
             justify-content: center;
             width: 100%;
-            height: 100%;
+            // A fixed-height preview, so a tall phone photo can't push the
+            // Add button out of the dialog.
+            height: 240px;
+            margin-top: 6px;
 
             img {
-              width: 95%;
-              height: 95%;
+              width: 100%;
+              height: 100%;
               object-fit: cover;
             }
 

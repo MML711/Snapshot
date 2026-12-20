@@ -15,6 +15,7 @@ import Fund from "../../assets/13.png";
 import { useContext } from "react";
 import { AuthContext } from "../../context/authContext";
 import { Link } from "react-router-dom";
+import { avatarOf } from "../../utils/images";
 
 const LeftBar = ({ side }) => {
   const { currentUser } = useContext(AuthContext);
@@ -28,7 +29,7 @@ const LeftBar = ({ side }) => {
             style={{ textDecoration: "inherit", color: "inherit" }}
           >
             <div className="user" tabIndex="0">
-              <img src={currentUser.profilePic} alt="" />
+              <img src={avatarOf(currentUser.profilePic)} alt="" />
               <span>{currentUser.name}</span>
             </div>
           </Link>

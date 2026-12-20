@@ -16,6 +16,8 @@ import { Fragment, useContext, useState } from "react";
 import { AuthContext } from "../../context/authContext";
 import Update from "../../components/update/Update";
 import Share from "../../components/share/Share";
+import { avatarOf, coverOf } from "../../utils/images";
+import { errorMessage } from "../../utils/errors";
 
 const Profile = () => {
   const [openUpdate, setOpenUpdate] = useState(false);
@@ -24,21 +26,21 @@ const Profile = () => {
 
   const userId = +useLocation().pathname.split("/")[2];
 
-  const { isLoading, data } = useQuery(["user", userId], () =>
+  const { isLoading, error, data } = useQuery(["user", userId], () =>
     makeRequest.get("/users/find/" + userId).then((res) => {
       return res.data;
     })
   );
 
+  // The ids of this user's followers.
   const { isLoading: rIsLoading, data: relationshipData } = useQuery(
-    ["relationship"],
+    ["relationship", userId],
     () =>
       makeRequest.get("/relationships?followedUserId=" + userId).then((res) => {
         return res.data;
       })
   );
-
-  console.log(relationshipData);
+  const following = !!relationshipData?.includes(currentUser.id);
 
   const queryClient = useQueryClient();
 
@@ -49,26 +51,32 @@ const Profile = () => {
       return makeRequest.post("/relationships", { userId });
     },
     {
-      onSuccess: () => {
-        // Invalidate and refetch
-        queryClient.invalidateQueries(["relationship", "suggestion"]);
+      // Each list that depends on who you follow.
+      onSettled: () => {
+        queryClient.invalidateQueries(["relationship", userId]);
+        queryClient.invalidateQueries(["suggestion"]);
+        queryClient.invalidateQueries(["friend"]);
+        queryClient.invalidateQueries(["stories"]);
       },
     }
   );
 
   const handleFollow = () => {
-    mutation.mutate(relationshipData.includes(currentUser.id));
+    if (rIsLoading || mutation.isLoading) return;
+    mutation.mutate(following);
   };
 
   return (
     <div className="profile">
       {isLoading ? (
         "Loading"
+      ) : error ? (
+        <h3>{errorMessage(error)}</h3>
       ) : (
         <Fragment>
           <div className="images">
-            <img src={data.coverPic} alt="" className="cover" />
-            <img src={data.profilePic} alt="" className="profilePic" />
+            <img src={coverOf(data.coverPic)} alt="" className="cover" />
+            <img src={avatarOf(data.profilePic)} alt="" className="profilePic" />
           </div>
           <div className="profileContainer">
             <div className="userInfo">
@@ -106,16 +114,15 @@ const Profile = () => {
                 ) : (
                   <button
                     style={{
-                      backgroundColor:
-                        !relationshipData.includes(currentUser.id) && "#5271ff",
-                      color:
-                        !relationshipData.includes(currentUser.id) && "white",
+                      backgroundColor: !following && "#5271ff",
+                      color: !following && "white",
                     }}
                     onClick={handleFollow}
+                    disabled={rIsLoading || mutation.isLoading}
                   >
                     {rIsLoading
                       ? "Loading..."
-                      : relationshipData.includes(currentUser.id)
+                      : following
                       ? "Following"
                       : "Follow"}
                   </button>

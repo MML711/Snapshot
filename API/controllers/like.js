@@ -1,48 +1,33 @@
 import { db } from "../connect.js";
-import jwt from "jsonwebtoken";
+import { toId } from "../validate.js";
 
-export const getLikes = (req, res) => {
-  const q = `SELECT userId FROM likes WHERE postId = ?`;
+export const getLikes = async (req, res) => {
+  const postId = toId(req.query.postId, "Post id");
 
-  db.query(q, [req.query.postId], (err, data) => {
-    if (err) return res.status(500).json(err);
-    return res.status(200).json(data.map((like) => like.userId));
-  });
+  const [rows] = await db.query("SELECT userId FROM likes WHERE postId = ?", [
+    postId,
+  ]);
+  return res.status(200).json(rows.map((like) => like.userId));
 };
 
-export const addLike = (req, res) => {
-  const token = req.headers.accesstoken;
-  if (!token) return res.status(401).json("Not logged in");
+// A second like of the same post hits the unique key: 409 from the error
+// handler. A post that doesn't exist fails the foreign key: 404.
+export const addLike = async (req, res) => {
+  const postId = toId(req.body.postId, "Post id");
 
-  jwt.verify(token, process.env.JWT_SECRET_KEY, (err, userInfo) => {
-    if (err) return res.status(403).json("Token is not valid");
+  await db.query("INSERT INTO likes (`userId`, `postId`) VALUES (?, ?)", [
+    req.userId,
+    postId,
+  ]);
+  return res.status(201).json("Post has been liked");
+};
 
-    const q = "INSERT INTO likes (`userId`, `postId`) VALUES (?)";
+export const deleteLike = async (req, res) => {
+  const postId = toId(req.query.postId, "Post id");
 
-    const values = [
-        userInfo.id,
-        req.body.postId,
-    ]
-
-    db.query(q, [values], (err, data) => {
-      if (err) return res.status(500).json(err);
-      return res.status(200).json("Post has been liked");
-    });
-  });
-}
-
-export const deleteLike = (req, res) => {
-  const token = req.headers.accesstoken;
-  if (!token) return res.status(401).json("Not logged in");
-
-  jwt.verify(token, process.env.JWT_SECRET_KEY, (err, userInfo) => {
-    if (err) return res.status(403).json("Token is not valid");
-
-    const q = "DELETE FROM likes WHERE `userId` = ? AND `postId` = ?";
-
-    db.query(q, [userInfo.id, req.query.postId], (err, data) => {
-      if (err) return res.status(500).json(err);
-      return res.status(200).json("Post has been unliked");
-    });
-  });
-}
+  await db.query("DELETE FROM likes WHERE `userId` = ? AND `postId` = ?", [
+    req.userId,
+    postId,
+  ]);
+  return res.status(200).json("Post has been unliked");
+};

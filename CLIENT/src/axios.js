@@ -1,46 +1,39 @@
-// PREVIOUS CODE
-// import axios from "axios";
-
-// console.log(localStorage.getItem("accessToken"));
-
-// export const makeRequest = axios.create({
-//   baseURL: `${process.env.REACT_APP_SERVER_URL}/api/`,
-//   withCredentials: true,
-//   headers: {
-//     accessToken: localStorage.getItem("accessToken")
-//   }
-// });
-
-
 import axios from "axios";
+import { endSession, tokenExpiry } from "./utils/session";
 
-// Create a function to get the access token from localStorage
-const getAccessToken = () => {
-  return localStorage.getItem("accessToken");
-};
-
-// Create a new instance of axios with a custom request interceptor
+// The one client for every API call: the server address, the token, and
+// what to do when the session is over. Turn its errors into a message for
+// the user with errorMessage() in utils/errors.js.
 export const makeRequest = axios.create({
   baseURL: `${process.env.REACT_APP_SERVER_URL}/api/`,
-  withCredentials: true,
 });
 
-// Add a request interceptor to update the access token before each request
-makeRequest.interceptors.request.use(
-  function(config) {
-    // Get the latest access token before each request
-    const accessToken = getAccessToken();
-    
-    // Set the accessToken header in the request config
-    if (accessToken) {
-      config.headers.accessToken = accessToken;
+// Adds the token saved at login to every request, read fresh each time so a
+// new login takes effect straight away.
+makeRequest.interceptors.request.use((config) => {
+  const accessToken = localStorage.getItem("accessToken");
+  if (accessToken) config.headers.accessToken = accessToken;
+  return config;
+});
+
+// Login and register answer 401 for a wrong password: that's for the form
+// to show, not a sign that the session is over.
+const isAuthRoute = (config) => /^\/?auth\//.test(config?.url || "");
+
+// A 401 means the token has expired or is no longer valid: end the session
+// and go back to the login page, which says why, instead of showing errors
+// everywhere.
+makeRequest.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (
+      error.response?.status === 401 &&
+      !isAuthRoute(error.config) &&
+      localStorage.getItem("accessToken")
+    ) {
+      const expiresAt = tokenExpiry();
+      endSession(expiresAt && expiresAt <= Date.now() ? "expired" : "ended");
     }
-    
-    return config;
-  },
-  function(error) {
-    console.error('makeRequest error:', error);
-    // Do something with request error
     return Promise.reject(error);
   }
 );

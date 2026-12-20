@@ -1,45 +1,56 @@
-import { Link, useNavigate } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import "./login.scss";
 import { useContext, useState } from "react";
 import { AuthContext } from "../../context/authContext";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "../../firebase";
+import { errorMessage } from "../../utils/errors";
+
+// Why you're back on the login page, when the app signed you out itself
+// (see endSession in utils/session.js).
+const SESSION_NOTICES = {
+  expired: "Your session expired. Please log in again.",
+  ended: "Your session ended. Please log in again.",
+};
 
 const Login = () => {
   const [inputs, setInputs] = useState({
     email: "",
     password: "",
   });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const [err, setErr] = useState(null);
-  const [fireErr, setFireErr] = useState(null);
+  const { login } = useContext(AuthContext);
+  const navigate = useNavigate();
+  const justRegistered = useLocation().state?.registered;
+  const [searchParams] = useSearchParams();
+  const notice = justRegistered
+    ? "Account created. Log in to continue."
+    : SESSION_NOTICES[searchParams.get("session")];
 
   const handleChange = (e) => {
     setInputs((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const { login } = useContext(AuthContext);
-
-  const navigate = useNavigate()
-
   const handleLogin = async (e) => {
     e.preventDefault();
 
-    // CHECK THIS OUT
-    // MAKE SURE TO ADD THE LOGOUT FEATURE
-    try {
-      try {
-        await signInWithEmailAndPassword(auth, inputs.email, inputs.password);
-      } catch (error) {
-        setFireErr(err.response);
-        console.log(fireErr);
-      }
+    if (!inputs.email.trim() || !inputs.password) {
+      return setError("Enter your email and password");
+    }
 
-      await login(inputs);
+    setError("");
+    setLoading(true);
+    try {
+      await login({ email: inputs.email.trim(), password: inputs.password });
       navigate("/");
-    } catch (error) {
-      setErr(error);
-      console.log(err);
+    } catch (err) {
+      setError(errorMessage(err));
+      setLoading(false);
     }
   };
 
@@ -59,23 +70,36 @@ const Login = () => {
         </div>
         <div className="right">
           <h1>Login</h1>
-          <form>
+          <form onSubmit={handleLogin} noValidate>
             <input
-              type="text"
+              type="email"
               placeholder="Email"
               name="email"
+              autoComplete="email"
+              value={inputs.email}
               onChange={handleChange}
             />
             <input
               type="password"
               placeholder="Password"
               name="password"
+              autoComplete="current-password"
+              value={inputs.password}
               onChange={handleChange}
             />
-            { err && err }
-            <Link to="/">
-              <button onClick={handleLogin}>Login</button>
-            </Link>
+            {notice && !error && (
+              <span className="notice" role="status">
+                {notice}
+              </span>
+            )}
+            {error && (
+              <span className="error" role="alert">
+                {error}
+              </span>
+            )}
+            <button type="submit" disabled={loading}>
+              {loading ? "Logging in..." : "Login"}
+            </button>
           </form>
         </div>
       </div>

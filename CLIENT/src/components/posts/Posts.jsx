@@ -2,6 +2,7 @@ import Post from "../post/Post";
 import "./posts.scss";
 import { useQuery } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
+import { errorMessage } from "../../utils/errors";
 
 const Posts = ({ userId }) => {
   // //TEMPORARY
@@ -25,8 +26,11 @@ const Posts = ({ userId }) => {
   //   },
   // ];
 
-  const { isLoading, error, data } = useQuery(["posts"], () =>
-    makeRequest.get("/posts?userId=" + userId).then((res) => {
+  // The profile page passes a userId; the home feed doesn't. Axios leaves an
+  // undefined param out of the URL, and the id in the key keeps each page's
+  // posts cached separately.
+  const { isLoading, error, data } = useQuery(["posts", userId ?? "feed"], () =>
+    makeRequest.get("/posts", { params: { userId } }).then((res) => {
       return res.data;
     })
   );
@@ -34,7 +38,7 @@ const Posts = ({ userId }) => {
   return (
     <div className="posts">
       {error ? (
-        "Something went wrong"
+        <h3 role="alert">Couldn't load posts. {errorMessage(error)}</h3>
       ) : isLoading ? (
         "Loading..."
       ) : data.length === 0 ? (

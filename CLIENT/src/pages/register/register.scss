@@ -1,7 +1,9 @@
+@import "../../style.scss";
+
 // rgba(39, 11, 96, 0.5), rgba(39, 11, 96, 0.5)
 // #2a266b
 .register {
-  height: 100vh;
+  min-height: 100vh;
   background-color: rgb(106, 116, 136);
   display: flex;
   align-items: center;
@@ -9,6 +11,7 @@
 
   .card {
     width: 55%;
+    min-width: 860px;
     display: flex;
     background-color: white;
     border-radius: 10px;
@@ -53,8 +56,16 @@
           
           img {
             width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
           }
         }
+      }
+
+      .error {
+        color: #d93025;
+        font-size: 14px;
       }
 
       button {
@@ -65,6 +76,11 @@
         color: white;
         font-weight: bold;
         cursor: pointer;
+
+        &:disabled {
+          opacity: 0.6;
+          cursor: wait;
+        }
       }
     }
 
@@ -100,6 +116,47 @@
         color: #221f56;
         font-weight: bold;
         cursor: pointer;
+      }
+    }
+  }
+
+  // Tablets and phones: one column, the form first and the photo as a short
+  // band below it. Side by side, the big heading needs about 430px, so below
+  // this width it was clipped or squeezed the form.
+  @include tablet {
+    padding: 20px 0;
+    box-sizing: border-box;
+
+    .card {
+      width: 90%;
+      max-width: 520px;
+      min-width: 0;
+      min-height: auto;
+      flex-direction: column;
+
+      .left {
+        padding: 40px;
+        gap: 30px;
+      }
+
+      .right {
+        padding: 30px 40px;
+        gap: 15px;
+
+        h1,
+        p {
+          display: none;
+        }
+      }
+    }
+  }
+
+  @include mobile {
+    .card {
+      .left,
+      .right {
+        padding-left: 24px;
+        padding-right: 24px;
       }
     }
   }

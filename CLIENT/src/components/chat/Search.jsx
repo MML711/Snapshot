@@ -4,36 +4,41 @@ import {
   query,
   where,
   getDocs,
-  setDoc,
   doc,
-  updateDoc,
   serverTimestamp,
   getDoc,
+  writeBatch,
 } from "firebase/firestore";
 import { db } from "../../firebase";
 import { FirebaseAuthContext } from "../../context/firebaseAuthContext";
+import { ChatContext, chatIdOf } from "../../context/chatContext";
+import { avatarOf } from "../../utils/images";
+import { errorMessage } from "../../utils/errors";
 
 const Search = () => {
   const [username, setUsername] = useState("");
   const [user, setUser] = useState(null);
-  const [err, setErr] = useState(false);
-  const [fireErr, setFireErr] = useState();
+  const [error, setError] = useState("");
 
   const { firebaseCurrentUser } = useContext(FirebaseAuthContext);
+  const { dispatch } = useContext(ChatContext);
 
+  // Finds a user by their exact username.
   const handleSearch = async () => {
-    const q = query(
-      collection(db, "users"),
-      where("displayName", "==", username)
-    );
+    const name = username.trim();
+    setUser(null);
+    setError("");
+    if (!name) return;
 
     try {
-      const querySnapshot = await getDocs(q);
-      querySnapshot.forEach((doc) => {
-        setUser(doc.data());
-      });
-    } catch (error) {
-      setErr(true);
+      const q = query(collection(db, "users"), where("displayName", "==", name));
+      const found = (await getDocs(q)).docs
+        .map((d) => d.data())
+        .find((u) => u.uid !== firebaseCurrentUser.uid);
+      if (found) setUser(found);
+      else setError("User not found");
+    } catch (err) {
+      setError(errorMessage(err));
     }
   };
 
@@ -41,26 +46,24 @@ const Search = () => {
     e.code === "Enter" && handleSearch();
   };
 
+  // Opens the chat with this user, creating it first if it doesn't exist:
+  // the chat document and an entry in each person's chat list, saved in one
+  // batch so they're created together or not at all.
   const handleSelect = async () => {
-    const combinedId =
-      firebaseCurrentUser.uid > user.uid
-        ? firebaseCurrentUser.uid + user.uid
-        : user.uid + firebaseCurrentUser.uid;
+    const combinedId = chatIdOf(firebaseCurrentUser.uid, user.uid);
 
     try {
-      //check whether the group(chats in firestore) exists, if not create
       const res = await getDoc(doc(db, "chats", combinedId));
 
       if (!res.exists()) {
-        //create a chat in chats collection
-        await setDoc(doc(db, "chats", combinedId), { messages: [] });
+        const batch = writeBatch(db);
+        batch.set(doc(db, "chats", combinedId), { messages: [] });
 
-        //create user chats
-        await updateDoc(doc(db, "userChats", firebaseCurrentUser.uid), {
+        batch.update(doc(db, "userChats", firebaseCurrentUser.uid), {
           [combinedId + ".userInfo"]: {
             uid: user.uid,
             displayName: user.displayName,
-            photoURL: user.photoURL,
+            photoURL: user.photoURL || null,
           },
           [combinedId + ".date"]: serverTimestamp(),
           [combinedId + ".lastMessage"]: {
@@ -68,26 +71,26 @@ const Search = () => {
           },
         });
 
-        await updateDoc(doc(db, "userChats", user.uid), {
+        batch.update(doc(db, "userChats", user.uid), {
           [combinedId + ".userInfo"]: {
             uid: firebaseCurrentUser.uid,
             displayName: firebaseCurrentUser.displayName,
-            photoURL: firebaseCurrentUser.photoURL,
+            photoURL: firebaseCurrentUser.photoURL || null,
           },
           [combinedId + ".date"]: serverTimestamp(),
           [combinedId + ".lastMessage"]: {
             text: "",
           },
         });
+
+        await batch.commit();
       }
 
-      console.log("here");
-
+      dispatch({ type: "CHANGE_USER", payload: user });
       setUser(null);
       setUsername("");
-    } catch (error) {
-      setFireErr(error);
-      console.log(fireErr);
+    } catch (err) {
+      setError(errorMessage(err));
     }
   };
 
@@ -96,16 +99,16 @@ const Search = () => {
       <div className="searchForm">
         <input
           type="text"
-          placeholder="Find a user"
+          placeholder="Find a user by username"
           onKeyDown={handleKey}
           onChange={(e) => setUsername(e.target.value)}
           value={username}
         />
       </div>
-      {err && <span>User not found!</span>}
+      {error && <span className="form-error">{error}</span>}
       {user && (
         <div className="userChat" onClick={handleSelect}>
-          <img src={user.photoURL} alt="" />
+          <img src={avatarOf(user.photoURL)} alt="" />
           <div className="userChatInfo">
             <span>{user.displayName}</span>
           </div>

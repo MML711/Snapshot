@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
 import { AuthContext } from "../../context/authContext";
 import Modal from "../Modal/Modal";
+import { errorMessage } from "../../utils/errors";
 
 const Story = ({ story }) => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -19,13 +20,14 @@ const Story = ({ story }) => {
     },
     {
       onSuccess: () => {
-        // Invalidate and refetch
         queryClient.invalidateQueries(["stories"]);
+        queryClient.invalidateQueries(["picture"]);
       },
     }
   );
 
   const handleDelete = (id) => {
+    if (!window.confirm("Delete this story? This can't be undone.")) return;
     deleteMutation.mutate(id);
   };
 
@@ -39,7 +41,17 @@ const Story = ({ story }) => {
         <MoreVertIcon className="more" onClick={() => setMenuOpen(!menuOpen)} />
       )}
       {menuOpen && (
-        <button onClick={() => handleDelete(story.id)}>delete</button>
+        <button
+          onClick={() => handleDelete(story.id)}
+          disabled={deleteMutation.isLoading}
+        >
+          {deleteMutation.isLoading ? "deleting..." : "delete"}
+        </button>
+      )}
+      {deleteMutation.isError && (
+        <p className="storyError" role="alert">
+          {errorMessage(deleteMutation.error)}
+        </p>
       )}
       <img onClick={() => setClickedImg(story.img)} src={story.img} alt="" />
       <span>{story.name}</span>

@@ -1,167 +1,216 @@
 import { Link, useNavigate } from "react-router-dom";
 import "./register.scss";
 import { useState } from "react";
-import axios from "axios";
-import Add from  "../../assets/Img/addAvatar.png"
-import AddPic from  "../../assets/Img/addPicture.png"
-import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { auth, db, storage } from "../../firebase";
-import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import { doc, setDoc } from "firebase/firestore";
+import { makeRequest } from "../../axios";
+import Add from "../../assets/Img/addAvatar.png";
+import AddPic from "../../assets/Img/addPicture.png";
+import {
+  createUserWithEmailAndPassword,
+  deleteUser,
+  signOut,
+  updateProfile,
+} from "firebase/auth";
+import { auth } from "../../firebase";
+import { ensureChatProfile } from "../../utils/chatProfile";
+import { errorMessage } from "../../utils/errors";
+import {
+  IMAGE_ACCEPT,
+  checkImage,
+  uploadImage,
+  useObjectUrl,
+} from "../../utils/images";
+import { EMAIL, NAME_MAX, PASSWORD, USERNAME } from "../../utils/rules";
+
+// The same rules as the API (utils/rules.js), checked here first so the
+// user gets an answer before anything is created.
+const validate = ({ username, email, password, name }) => {
+  const user = username.trim();
+  if (
+    user.length < USERNAME.min ||
+    user.length > USERNAME.max ||
+    !USERNAME.pattern.test(user)
+  ) {
+    return `Username must be ${USERNAME.min} to ${USERNAME.max} letters, numbers, dots or underscores`;
+  }
+  if (!EMAIL.pattern.test(email.trim())) return "Email isn't valid";
+  if (password.length < PASSWORD.min) {
+    return `Password must be at least ${PASSWORD.min} characters`;
+  }
+  if (!name.trim()) return "Name is required";
+  return null;
+};
 
 const Register = () => {
-  const profileDefault = "https://icon-library.com/images/default-profile-icon/default-profile-icon-24.jpg";
-  const coverDefault = "https://images.pexels.com/photos/14918477/pexels-photo-14918477.jpeg?auto=compress&cs=tinysrgb&w=600";
-
   const [inputs, setInputs] = useState({
     username: "",
     email: "",
     password: "",
     name: "",
-    profilePic: profileDefault,
-    coverPic: coverDefault,
-  });  
+  });
+  const [profilePic, setProfilePic] = useState(null);
+  const [coverPic, setCoverPic] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const [profilePic, setProfilePic] = useState(profileDefault)
-  const [coverPic, setCoverPic] = useState(coverDefault)
-
-  const [err, setErr] = useState(null);
-  const [fireErr, setFireErr] = useState(null);
-  // const [loading, setLoading] = useState(false);
+  const profilePreview = useObjectUrl(profilePic);
+  const coverPreview = useObjectUrl(coverPic);
 
   const navigate = useNavigate();
 
   const handleChange = (e) => {
     setInputs((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-    if (e.target.files) {
-      e.target.name === "profilePic" ? setProfilePic(e.target.files[0]) : setCoverPic(e.target.files[0])
-      console.log(profilePic);
-      console.log(coverPic);
-    } 
-    console.log(profilePic);
-    console.log(coverPic);
   };
 
-  /* const handlePic = (e) => {
-    if (e.target.files) {
-      e.target.name === "profilePic" ? setProfilePic(e.target.files[0]) : setCoverPic(e.target.files[0])
-      console.log(profilePic);
-      console.log(coverPic);
-    }
-  } */
+  const handlePicture = (setPicture) => (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const problem = checkImage(file);
+    setError(problem || "");
+    setPicture(problem ? null : file);
+  };
 
-  // 1. Profile
-  // 2. Cover
-
-
-  const handleClick = async (e) => {
-    // setLoading(true);
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
+    const problem = validate(inputs);
+    if (problem) return setError(problem);
+
+    setError("");
+    setLoading(true);
+
+    const username = inputs.username.trim();
+    const email = inputs.email.trim();
+
     try {
+      // 1. The Firebase account, used by the chat. This also catches an
+      //    email that's already registered before anything else is saved.
+      const { user } = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        inputs.password
+      );
 
-      //Create user for chat in firebase
-      const res = await createUserWithEmailAndPassword(auth, inputs.email, inputs.password)
+      // 2. The pictures, then the MySQL account. If either fails, remove
+      //    the Firebase account again so no half-created account is left.
+      let profileUrl = null;
+      try {
+        profileUrl = profilePic
+          ? await uploadImage(profilePic, "ProfilePicture")
+          : null;
+        const coverUrl = coverPic
+          ? await uploadImage(coverPic, "CoverPicture")
+          : null;
 
-      //Create a unique image name
-      const date = new Date().getTime();
-      const coverStorageRef = ref(storage, `CoverPicture/${inputs.username + "-" + date}-coverPic`);
-      const profileStorageRef = ref(storage, `ProfilePicture/${inputs.username + "-" + date}-profilePic`);
-      
-      await uploadBytesResumable(coverStorageRef, coverPic).then(() => {
-        getDownloadURL(coverStorageRef).then(async (downloadURL) => {
-          inputs.coverPic = downloadURL;
-        })
-      })
+        await makeRequest.post("/auth/register", {
+          username,
+          email,
+          password: inputs.password,
+          name: inputs.name.trim(),
+          profilePic: profileUrl,
+          coverPic: coverUrl,
+        });
+      } catch (err) {
+        await deleteUser(user).catch(() => {});
+        throw err;
+      }
 
-      await uploadBytesResumable(profileStorageRef, profilePic).then(() => {
-        getDownloadURL(profileStorageRef).then(async (downloadURL) => {
-          try {
-             //Update profile
-             await updateProfile(res.user, {
-              displayName: inputs.username,
-              photoURL: downloadURL,
-            });
+      // 3. The chat profile. If this step fails, logging in finishes it.
+      try {
+        await updateProfile(user, {
+          displayName: username,
+          ...(profileUrl && { photoURL: profileUrl }),
+        });
+        await ensureChatProfile(user, username, profileUrl);
+      } catch (err) {
+        console.error("Chat profile setup will finish at login:", err);
+      }
 
-            inputs.profilePic = downloadURL;
-
-            //Create user on firestore
-            await setDoc(doc(db, "users", res.user.uid), {
-              uid: res.user.uid,
-              displayName: inputs.username,
-              email: inputs.email,
-              photoURL: downloadURL,
-            }).catch((e) => {  console.log(e); });
-
-            //Create empty user chats on firestore
-            await setDoc(doc(db, "userChats", res.user.uid), {}).catch((e) => {  console.log(e); });
-
-          } catch (err) {
-            setFireErr(err);
-            console.log(fireErr);
-            // setLoading(false);
-          }
-        })
-      })
-
-      console.log(inputs);
-
-      await axios.post(`${process.env.REACT_APP_SERVER_URL}/api/auth/register`, inputs);
-      navigate("/login");
+      // Logging in signs in to both the API and Firebase.
+      await signOut(auth);
+      navigate("/login", { state: { registered: true } });
     } catch (err) {
-      setErr(err);
-      console.log(err);
+      setError(errorMessage(err));
+      setLoading(false);
     }
   };
-
-  // console.log(inputs);
-  // console.log(err);
 
   return (
     <div className="register">
       <div className="card">
         <div className="left">
           <h1>Register</h1>
-          <form>
+          <form onSubmit={handleSubmit} noValidate>
             <input
               type="text"
               placeholder="Username"
               name="username"
+              autoComplete="username"
+              maxLength={USERNAME.max}
+              value={inputs.username}
               onChange={handleChange}
             />
             <input
               type="email"
               placeholder="Email"
               name="email"
+              autoComplete="email"
+              maxLength={EMAIL.max}
+              value={inputs.email}
               onChange={handleChange}
             />
             <input
               type="password"
-              placeholder="Password"
+              placeholder={`Password (at least ${PASSWORD.min} characters)`}
               name="password"
+              autoComplete="new-password"
+              value={inputs.password}
               onChange={handleChange}
             />
             <input
               type="text"
               placeholder="Name"
               name="name"
+              autoComplete="name"
+              maxLength={NAME_MAX}
+              value={inputs.name}
               onChange={handleChange}
             />
             <div className="pic">
-              <input required style={{ display: "none" }} type="file" id="file1" name="profilePic" onChange={handleChange} />
+              <input
+                style={{ display: "none" }}
+                type="file"
+                id="file1"
+                accept={IMAGE_ACCEPT}
+                onChange={handlePicture(setProfilePic)}
+              />
               <label htmlFor="file1">
-              <img src={Add} alt="" />
-              <span>Add a profile picture</span>
+                <img src={profilePreview || Add} alt="" />
+                <span>
+                  {profilePic ? "Change profile picture" : "Add a profile picture"}
+                </span>
               </label>
-              <input required style={{ display: "none" }} type="file" id="file2" name="coverPic" onChange={handleChange} />
+              <input
+                style={{ display: "none" }}
+                type="file"
+                id="file2"
+                accept={IMAGE_ACCEPT}
+                onChange={handlePicture(setCoverPic)}
+              />
               <label htmlFor="file2">
-              <img src={AddPic} alt="" />
-              <span>Add a cover picture</span>
+                <img src={coverPreview || AddPic} alt="" />
+                <span>
+                  {coverPic ? "Change cover picture" : "Add a cover picture"}
+                </span>
               </label>
             </div>
-            {err && err}
-            {/* loading && "Uploading the image please wait..." */}
-            <button onClick={handleClick}>Register</button>
+            {error && (
+              <span className="error" role="alert">
+                {error}
+              </span>
+            )}
+            <button type="submit" disabled={loading}>
+              {loading ? "Creating your account..." : "Register"}
+            </button>
           </form>
         </div>
         <div className="right">

@@ -1,43 +1,55 @@
 import { db } from "../connect.js";
-import jwt from "jsonwebtoken";
+import { HttpError } from "../middleware/errors.js";
+import { toId, toText, toUrl } from "../validate.js";
+import { CITY_MAX, NAME_MAX, WEBSITE_MAX } from "../rules.js";
 
-export const getUser = (req, res) => {
-  const userId = req.params.userId;
-  const q = "SELECT * FROM users WHERE id = ?";
+// Public profile fields. The email is added only for the profile's owner.
+const PROFILE_COLUMNS =
+  "id, username, email, name, profilePic, coverPic, city, website";
 
-  db.query(q, [userId], (err, data) => {
-    if (err) return res.status(500).json(err);
-    const { password, ...info } = data[0];
+export const getUser = async (req, res) => {
+  const userId = toId(req.params.userId, "User id");
 
-    return res.json(info);
-  });
+  const [rows] = await db.query(
+    `SELECT ${PROFILE_COLUMNS} FROM users WHERE id = ?`,
+    [userId]
+  );
+  if (!rows.length) throw new HttpError(404, "User not found");
+
+  const { email, ...profile } = rows[0];
+  return res.json(userId === req.userId ? { ...profile, email } : profile);
 };
 
-export const updateUser = (req, res) => {
-  const token = req.headers.accesstoken;
-  if (!token) return res.status(401).json("Not logged in");
+// Fields a user may change, and how each is checked. Only the fields sent are
+// updated, so a missing field never wipes what's saved.
+const EDITABLE = {
+  name: (value) => toText(value, "Name", { max: NAME_MAX }),
+  city: (value) => toText(value, "City", { max: CITY_MAX, optional: true }),
+  website: (value) => {
+    const url = toUrl(value, "Website", { optional: true });
+    if (url && url.length > WEBSITE_MAX) throw new HttpError(400, "Website is too long");
+    return url;
+  },
+  profilePic: (value) =>
+    toUrl(value, "Profile picture", { optional: true, httpsOnly: true }),
+  coverPic: (value) =>
+    toUrl(value, "Cover picture", { optional: true, httpsOnly: true }),
+};
 
-  jwt.verify(token, process.env.JWT_SECRET_KEY, (err, userInfo) => {
-    if (err) return res.status(403).json("Token is not valid");
+export const updateUser = async (req, res) => {
+  const changes = {};
+  for (const [field, check] of Object.entries(EDITABLE)) {
+    if (field in req.body) changes[field] = check(req.body[field]);
+  }
+  if (!Object.keys(changes).length) {
+    throw new HttpError(400, "Nothing to update");
+  }
 
-    const q =
-      "UPDATE users SET `name`=?,`city`=?,`website`=?,`profilePic`=?,`coverPic`=? WHERE id=? ";
+  const [result] = await db.query("UPDATE users SET ? WHERE id = ?", [
+    changes,
+    req.userId,
+  ]);
+  if (result.affectedRows === 0) throw new HttpError(404, "User not found");
 
-    db.query(
-      q,
-      [
-        req.body.name,
-        req.body.city,
-        req.body.website,
-        req.body.profilePic,
-        req.body.coverPic,
-        userInfo.id,
-      ],
-      (err, data) => {
-        if (err) res.status(500).json(err);
-        if (data.affectedRows > 0) return res.json("Updated!");
-        return res.status(403).json("You can only update your post");
-      }
-    );
-  });
+  return res.json("Profile updated");
 };

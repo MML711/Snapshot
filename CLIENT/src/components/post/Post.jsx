@@ -11,6 +11,8 @@ import moment from "moment";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
 import { AuthContext } from "../../context/authContext";
+import { avatarOf } from "../../utils/images";
+import { errorMessage } from "../../utils/errors";
 
 const Post = ({ post }) => {
   const [commentOpen, setCommentOpen] = useState(false);
@@ -35,9 +37,10 @@ const Post = ({ post }) => {
       return makeRequest.post("/likes", { postId: post.id });
     },
     {
-      onSuccess: () => {
-        // Invalidate and refetch
-        queryClient.invalidateQueries(["likes"]);
+      // Refetch either way: after a 409 (already liked in another tab) the
+      // count on screen is out of date too.
+      onSettled: () => {
+        queryClient.invalidateQueries(["likes", post.id]);
       },
     }
   );
@@ -48,17 +51,20 @@ const Post = ({ post }) => {
     },
     {
       onSuccess: () => {
-        // Invalidate and refetch
         queryClient.invalidateQueries(["posts"]);
+        queryClient.invalidateQueries(["picture"]);
       },
     }
   );
 
+  // One like request at a time, so a double click can't like twice.
   const handleLike = () => {
+    if (mutation.isLoading) return;
     mutation.mutate(data.includes(currentUser.id));
   };
 
   const handleDelete = () => {
+    if (!window.confirm("Delete this post? This can't be undone.")) return;
     deleteMutation.mutate(post.id);
   };
 
@@ -67,7 +73,7 @@ const Post = ({ post }) => {
       <div className="container">
         <div className="user">
           <div className="userInfo">
-            <img src={post.profilePic} alt="" />
+            <img src={avatarOf(post.profilePic)} alt="" />
             <div className="details">
               <Link
                 to={`/profile/${post.userId}`}
@@ -81,11 +87,20 @@ const Post = ({ post }) => {
           {post.userId === currentUser.id && (
             <MoreHorizIcon onClick={() => setMenuOpen(!menuOpen)} />
           )}
-          {menuOpen && <button onClick={handleDelete}>delete</button>}
+          {menuOpen && (
+            <button onClick={handleDelete} disabled={deleteMutation.isLoading}>
+              {deleteMutation.isLoading ? "deleting..." : "delete"}
+            </button>
+          )}
         </div>
+        {deleteMutation.isError && (
+          <span className="form-error" role="alert">
+            {errorMessage(deleteMutation.error)}
+          </span>
+        )}
         <div className="content">
-          <p>{post.desc}</p>
-          <img src={post.img} alt="" />
+          {post.desc && <p>{post.desc}</p>}
+          {post.img && <img src={post.img} alt="" />}
         </div>
         <div className="info">
           <div className="item">

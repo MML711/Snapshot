@@ -1,49 +1,37 @@
 import { db } from "../connect.js";
-import jwt from "jsonwebtoken";
+import { HttpError } from "../middleware/errors.js";
+import { toId } from "../validate.js";
 
-export const getRelationships = (req, res) => {
-  const q = `SELECT followerUserId FROM relationships WHERE followedUserId = ?`;
+// The ids of everyone who follows the given user.
+export const getRelationships = async (req, res) => {
+  const followedUserId = toId(req.query.followedUserId, "User id");
 
-  db.query(q, [req.query.followedUserId], (err, data) => {
-    if (err) return res.status(500).json(err);
-    // console.log(data);
-    return res.status(200).json(data.map((relationship) => relationship.followerUserId));
-  });
+  const [rows] = await db.query(
+    "SELECT followerUserId FROM relationships WHERE followedUserId = ?",
+    [followedUserId]
+  );
+  return res.status(200).json(rows.map((row) => row.followerUserId));
 };
 
-export const addRelationship = (req, res) => {
-  const token = req.headers.accesstoken;
-  if (!token) return res.status(401).json("Not logged in");
+// Following someone twice hits the unique key: 409 from the error handler.
+// Following a user who doesn't exist fails the foreign key: 404.
+export const addRelationship = async (req, res) => {
+  const userId = toId(req.body.userId, "User id");
+  if (userId === req.userId) throw new HttpError(400, "You can't follow yourself");
 
-  jwt.verify(token, process.env.JWT_SECRET_KEY, (err, userInfo) => {
-    if (err) return res.status(403).json("Token is not valid");
+  await db.query(
+    "INSERT INTO relationships (`followerUserId`, `followedUserId`) VALUES (?, ?)",
+    [req.userId, userId]
+  );
+  return res.status(201).json("Following");
+};
 
-    const q = "INSERT INTO relationships (`followerUserId`, `followedUserId`) VALUES (?)";
+export const deleteRelationship = async (req, res) => {
+  const userId = toId(req.query.userId, "User id");
 
-    const values = [
-        userInfo.id,
-        req.body.userId,
-    ]
-
-    db.query(q, [values], (err, data) => {
-      if (err) return res.status(500).json(err);
-      return res.status(200).json("Following");
-    });
-  });
-}
-
-export const deleteRelationship = (req, res) => {
-  const token = req.headers.accesstoken;
-  if (!token) return res.status(401).json("Not logged in");
-
-  jwt.verify(token, process.env.JWT_SECRET_KEY, (err, userInfo) => {
-    if (err) return res.status(403).json("Token is not valid");
-
-    const q = "DELETE FROM relationships WHERE `followerUserId` = ? AND `followedUserId` = ?";
-
-    db.query(q, [userInfo.id, req.query.userId], (err, data) => {
-      if (err) return res.status(500).json(err);
-      return res.status(200).json("Unfollowed");
-    });
-  });
-}
+  await db.query(
+    "DELETE FROM relationships WHERE `followerUserId` = ? AND `followedUserId` = ?",
+    [req.userId, userId]
+  );
+  return res.status(200).json("Unfollowed");
+};
