@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
+    <img src="docs/logo-light.png" alt="Snapshot logo: a white camera shutter on a blue-to-violet square, and the word Snapshot" width="260">
+  </picture>
+</p>
+
 # Snapshot
 
 A full-stack social media app: share posts and stories, like and comment, follow people, and chat in real time.
@@ -5,12 +12,12 @@ A full-stack social media app: share posts and stories, like and comment, follow
 Snapshot is built with a **React** front end, a **Node.js/Express** REST API backed by **MySQL**, and **Firebase** for image storage and real-time messaging.
 
 <!-- Live demo: add the deployed URL here once it is online. -->
-<!-- Screenshot: add an image or GIF of the app here, e.g. ![Snapshot home feed](docs/screenshot.png) -->
+![Snapshot's home feed: stories along the top, the box for a new post, and a post with a photo, with suggestions and recent chats in the right column](docs/screenshots/home-light.png)
 
 ## Features
 
 - **Accounts**: register and log in. Passwords are hashed with bcrypt, and the API is protected by JSON Web Tokens that expire after 15 hours.
-- **Feed**: publish posts with text and an image, and delete your own posts.
+- **Feed**: everyone's posts, newest first. Post text, a picture or both, and delete your own posts.
 - **Likes and comments** on every post, with counts; delete your own comments.
 - **Stories**: upload image stories, view them full size, and delete your own.
 - **Profiles**: cover photo, profile picture, city and website, all editable by the owner.
@@ -20,12 +27,38 @@ Snapshot is built with a **React** front end, a **Node.js/Express** REST API bac
 - **Light and dark themes**: System follows the device's setting, or choose Light or Dark; remembered between visits. The login and register pages follow it too.
 - **Works on any screen**: a sidebar on computers that folds to icons on tablets, and a tab bar on phones.
 
+## Screenshots
+
+Everyone in them is one of the made-up [demo people](#6-add-demo-data-optional).
+
+**Posting a photo, then liking a friend's post and commenting on it**
+
+![Maya types a post, adds a photo of a coastline and posts it; it appears at the top of her feed. She scrolls down, likes Amara's post and leaves a comment, which appears straight away](docs/screenshots/create-post.gif)
+
+**Real-time chat: each message appears on the other phone as it's sent**
+
+<p align="center">
+  <img src="docs/screenshots/chat.gif" width="600" alt="Two phones side by side, Maya's and Jonah's. Maya sends a message and it appears on Jonah's phone a moment later; Jonah replies and his message appears on Maya's">
+</p>
+
+**Chat on a computer, with the panel about the other person open**
+
+![The chat page: the list of conversations, the conversation with Amara grouped by day, and a panel with her profile and the photos shared in the chat](docs/screenshots/chat.png)
+
+| A profile | Dark mode |
+| --- | --- |
+| ![Amara's profile: cover photo, profile picture, city, website and a Follow button, above her posts](docs/screenshots/profile.png) | ![The home feed in dark mode](docs/screenshots/home-dark.png) |
+
+**On phones**
+
+![Three phone screens: the home feed, a profile and a conversation, each with the app's phone layout](docs/screenshots/phones.png)
+
 ## Tech stack
 
 | Layer    | Technologies |
 | -------- | ------------ |
-| Frontend | React 18, React Router 7, TanStack Query 4, Axios, Sass, Material UI icons, Moment.js |
-| Backend  | Node.js, Express 4, mysql2, JSON Web Tokens, bcryptjs |
+| Frontend | React 18 (Create React App), React Router 7, TanStack Query 4, Axios, Sass, Material UI icons, Moment.js |
+| Backend  | Node.js 22, Express 4, mysql2, JSON Web Tokens, bcryptjs, express-rate-limit |
 | Database | MySQL 8 |
 | Cloud    | Firebase Authentication, Cloud Firestore, Cloud Storage |
 
@@ -62,7 +95,7 @@ Each part of the system does the job it is best at:
 2. The API returns a JWT signed with `JWT_SECRET_KEY`, valid for 15 hours.
 3. The client stores the token, and an Axios interceptor ([CLIENT/src/axios.js](CLIENT/src/axios.js)) attaches it to every request in an `accessToken` header. When the token expires (at the time written in the token), or the API stops accepting it, the client signs out of both the API and Firebase, and the login page says whether the session expired or ended.
 4. One middleware ([API/middleware/auth.js](API/middleware/auth.js)) verifies the token on every route except register and login, and checks that its account still exists, so a deleted account's token stops working at once. Handlers take the user's ID from the token, never from the request, so users can only edit or delete their own content.
-5. Firebase Security Rules protect the chat: only the two people in a conversation can read it, and uploads must be signed-in images under 10 MB.
+5. Firebase Security Rules ([firebase/](firebase/)) protect the chat and the pictures: only the two people in a conversation can read it, each message is sent as yourself and can't be changed or deleted afterwards, and uploads must be images under 10 MB from someone signed in.
 
 ## Getting started
 
@@ -194,6 +227,7 @@ The client and `npm run db:seed` both use the Firebase project set in [CLIENT/sr
 1. Create a project in the [Firebase console](https://console.firebase.google.com/) and add a web app.
 2. Enable **Authentication** with the Email/Password provider, **Cloud Firestore** and **Cloud Storage**.
 3. Replace the values in `CLIENT/src/firebaseConfig.json` with your web app's configuration.
+4. Publish the security rules: paste [firebase/firestore.rules](firebase/firestore.rules) into **Firestore Database → Rules** and [firebase/storage.rules](firebase/storage.rules) into **Storage → Rules**. Publishing replaces a project's rules, so if the project is shared with another app, add that app's rules to these first.
 
 ## Available scripts
 
@@ -219,7 +253,7 @@ All endpoints are prefixed with `/api`. Everything except `/auth/*` requires a v
 | `GET` | `/users/find/:userId` | Get a user's profile (the email only for your own) |
 | `GET` | `/users/by-username/:username` | The same, found by username (the chat stores only usernames) |
 | `PUT` | `/users` | Update your own profile; only the fields sent change |
-| `GET` | `/posts?userId=` | List posts, newest first, each with its author's name, username and picture and its `commentCount`; pass `userId` for one user's posts |
+| `GET` | `/posts?userId=` | The home feed: everyone's posts, newest first, each with its author's name, username and picture and its `commentCount`; pass `userId` for one user's posts |
 | `POST` | `/posts` | Create a post (text, an image, or both) |
 | `DELETE` | `/posts/:id` | Delete your own post |
 | `GET` | `/comments?postId=` | List a post's comments |
@@ -281,18 +315,30 @@ Snapshot/
 │   ├── validate.js         Input checks shared by the controllers
 │   ├── index.js            Entry point: middleware, CORS and routes
 │   └── .env.example        API configuration template
+├── docs/                   The logo, screenshots and GIFs in this README
+├── firebase/               Firestore and Storage security rules
 └── CLIENT/                 React single-page app
-    ├── public/
+    ├── public/             The page and its tab icons
     ├── src/
     │   ├── components/     Posts, comments, stories, chat, sidebars, ...
     │   ├── context/        Auth, Firebase auth, chat and theme state
     │   ├── pages/          Home, profile, friends, gallery, chat, login, register
+    │   ├── utils/          Uploads, times, chat helpers, error messages and form limits
     │   ├── axios.js        API client that attaches the JWT to each request
     │   ├── firebase.js     Firebase app, Auth, Firestore and Storage
     │   ├── firebaseConfig.json  The Firebase project's web settings
     │   └── App.js          Routes and the protected layout
     └── .env.example        Client configuration template
 ```
+
+## Deployment
+
+The database, the API and the client are deployed separately:
+
+- **Database:** create a hosted MySQL 8 database and apply [API/db/schema.sql](API/db/schema.sql) to it, for example with `mysql -h <host> -u <user> -p <database> < API/db/schema.sql`. It only creates tables that are missing, so it's safe to apply again after an update. For the demo people, run `npm run db:seed` in `API` with `NODE_ENV=production` and `MYSQL_DATABASE_URL` set.
+- **API:** set `NODE_ENV=production`, `MYSQL_DATABASE_URL`, `JWT_SECRET_KEY`, `CLIENT_URL` (the deployed client's address) and, behind the host's proxy, `TRUST_PROXY=1`. Most hosts set `PORT` themselves. Start it with `npm start`.
+- **Client:** set `REACT_APP_SERVER_URL` to the deployed API's address *before* running `npm run build`, because Create React App writes it into the bundle. Serve `CLIENT/build/` from any static host, answering unknown paths with `index.html`, so that links such as `/profile/3` work when opened directly.
+- **Firebase:** nothing to deploy. The client uses the project in `CLIENT/src/firebaseConfig.json`, protected by the rules in [firebase/](firebase/).
 
 ## Troubleshooting
 
@@ -304,15 +350,23 @@ Snapshot/
 | `ER_BAD_DB_ERROR` | The database does not exist yet: run `npm run db:setup` in `API` (step 3). |
 | `ECONNREFUSED` on port 3306 | The MySQL server is not running. |
 
-## Credits and license
+## Credits
 
-Snapshot began as two [Lama Dev](https://github.com/safak) YouTube tutorials, built by following along: a social media app (React, Express, MySQL) and a real-time chat (React, Firebase). They were combined into one app, then reworked with bug and security fixes and a simpler setup.
+Snapshot began as two YouTube tutorials by [Lama Dev](https://www.youtube.com/@LamaDev) ([GitHub](https://github.com/safak)), built by following along:
+
+- [React Node.js MySQL Social Media App Tutorial | Full Stack Social Network App](https://www.youtube.com/watch?v=1EuNnZEp2sQ): the social media app, with React, Express and MySQL
+- [Chat App using React and Firebase | Realtime Private Chat Application](https://www.youtube.com/watch?v=k4mjF4sPITE): the real-time chat, with React and Firebase
+
+They were combined into one app, where one sign-up creates both the MySQL account and the Firebase account the chat uses, and later reworked with security and bug fixes, a simpler setup, demo data and a new design.
 
 The demo data's photos are free photos from [Unsplash](https://unsplash.com), and its profile pictures are public-domain (CC0) illustrations from Lisa Wischofsky's Lorelei style; [API/db/demo/CREDITS.md](API/db/demo/CREDITS.md) credits each one.
+
+## License
 
 Released under the [MIT License](LICENSE). Lama Dev publishes the tutorial code without a license, so the MIT License covers the changes and additions made in this repository, not the parts that come from the tutorials.
 
 ## Author
 
-**MML711** · [GitHub](https://github.com/MML711)
-<!-- Add LinkedIn / portfolio links here. -->
+[@MML711](https://github.com/MML711)
+
+Built in 2023 and 2024; in 2026 I reworked its security, reliability, design and documentation with the help of Claude Code.

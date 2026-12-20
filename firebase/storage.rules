@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// Cloud Storage rules for Snapshot's pictures. Publish them in the Firebase
+// console (Storage → Rules).
+//
+// Publishing replaces all of the project's rules. If the Firebase project is
+// shared with another app, add that app's rules to this file first.
+//
+// - Uploads must come from someone signed in to Firebase, go in one of the
+//   app's folders, and be a PNG, JPEG, GIF or WebP image under 10 MB.
+// - Nothing can be overwritten, deleted or listed; the app never does that.
+// - Opening a single file (get) needs a signed-in user, because the app calls
+//   getDownloadURL() right after uploading. Pictures already in use keep
+//   showing through their saved download links.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // A signed-in Firebase user uploading a new PNG, JPEG, GIF or WebP image under 10 MB.
+    function isSignedInImageUpload() {
+      return request.auth != null
+          && request.resource.size < 10 * 1024 * 1024
+          && request.resource.contentType.matches('image/(png|jpeg|gif|webp)');
+    }
+
+    // Profile and cover pictures (registration and Edit profile).
+    match /ProfilePicture/{fileName} {
+      allow get: if request.auth != null;
+      allow create: if isSignedInImageUpload();
+    }
+    match /CoverPicture/{fileName} {
+      allow get: if request.auth != null;
+      allow create: if isSignedInImageUpload();
+    }
+    // Pictures in posts and stories.
+    match /PostImages/{fileName} {
+      allow get: if request.auth != null;
+      allow create: if isSignedInImageUpload();
+    }
+    match /StoryImages/{fileName} {
+      allow get: if request.auth != null;
+      allow create: if isSignedInImageUpload();
+    }
+    // Pictures sent in the chat.
+    match /ChatImagePosts/{fileName} {
+      allow get: if request.auth != null;
+      allow create: if isSignedInImageUpload();
+    }
+  }
+}
