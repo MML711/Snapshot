@@ -10,7 +10,6 @@ export const FirebaseAuthContextProvider = ({ children }) => {
     useEffect(() => {
       const unsub = onAuthStateChanged(auth, (user) => {
         setFirebaseCurrentUser(user);
-        console.log(user);
       });
   
       return () => {

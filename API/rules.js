@@ -1,7 +1,7 @@
 // Limits on what people can type, in one place. The client keeps the same
 // numbers in CLIENT/src/utils/rules.js, so its forms can check first and stop
 // people typing past a limit; these are the ones that count. Change both
-// files together. Column sizes are in schema.sql.
+// files together. Column sizes are in db/schema.sql.
 
 // Letters, numbers, dots and underscores. It's also the name people search
 // for in the chat, so it has to be unique and easy to type.

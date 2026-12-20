@@ -1,15 +1,11 @@
 -- Snapshot database schema (MySQL 8+)
 --
--- Run from the repository root:
---   mysql -u root -p -e "source API/schema.sql"
+-- Applied by `npm run db:setup` (db/setup.js), which first creates the
+-- database named in API/.env. To apply it by hand instead, create the
+-- database, then run:
+--   mysql -u root -p snapshot < API/db/schema.sql
 --
 -- Safe to re-run: existing tables and data are left untouched.
-
-CREATE DATABASE IF NOT EXISTS snapshot
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE snapshot;
 
 -- Registered users. Passwords are stored as bcrypt hashes.
 CREATE TABLE IF NOT EXISTS users (

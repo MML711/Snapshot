@@ -20,9 +20,6 @@ const Post = ({ post }) => {
 
   const { currentUser } = useContext(AuthContext);
 
-  // //TEMPORARY
-  // const [liked, setLiked] = useState(false);
-
   const { isLoading, data } = useQuery(["likes", post.id], () =>
     makeRequest.get("/likes?postId=" + post.id).then((res) => {
       return res.data;

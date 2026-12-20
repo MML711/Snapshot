@@ -13,7 +13,6 @@ import relationshipRoutes from "./routes/relationships.js";
 import storyRoutes from "./routes/stories.js";
 import itemRequestRoutes from "./routes/itemRequests.js";
 import cors from "cors";
-import cookieParser from "cookie-parser";
 
 const PORT = process.env.PORT || 7000;
 
@@ -44,8 +43,6 @@ app.use(
 
 // Parses JSON bodies into req.body.
 app.use(express.json());
-
-app.use(cookieParser());
 
 app.use("/api/auth", authRoutes);
 

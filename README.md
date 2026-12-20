@@ -23,7 +23,7 @@ Snapshot is built with a **React** front end, a **Node.js/Express** REST API bac
 
 | Layer    | Technologies |
 | -------- | ------------ |
-| Frontend | React 18, React Router 6, TanStack Query 4, Axios, Sass, Material UI icons, Moment.js |
+| Frontend | React 18, React Router 7, TanStack Query 4, Axios, Sass, Material UI icons, Moment.js |
 | Backend  | Node.js, Express 4, mysql2, JSON Web Tokens, bcryptjs |
 | Database | MySQL 8 |
 | Cloud    | Firebase Authentication, Cloud Firestore, Cloud Storage |
@@ -67,7 +67,7 @@ Each part of the system does the job it is best at:
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) 18 or newer, with npm
+- [Node.js](https://nodejs.org/) 22 or newer, with npm (18 and 20 are no longer supported by Node.js)
 - [MySQL](https://dev.mysql.com/downloads/mysql/) 8
 - Git
 
@@ -78,17 +78,7 @@ git clone https://github.com/MML711/Snapshot.git
 cd Snapshot
 ```
 
-### 2. Create the database
-
-Make sure your MySQL server is running, then create the `snapshot` database and its tables from [API/schema.sql](API/schema.sql):
-
-```bash
-mysql -u root -p -e "source API/schema.sql"
-```
-
-The script is safe to run again: it never drops existing tables or data.
-
-### 3. Configure the API
+### 2. Configure the API
 
 ```bash
 cp API/.env.example API/.env
@@ -115,6 +105,19 @@ To generate a JWT secret:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
+### 3. Create the database
+
+Make sure your MySQL server is running, then install the API's packages and create the database:
+
+```bash
+cd API
+npm install
+npm run db:setup
+cd ..
+```
+
+This creates the database named in `MYSQL_DATABASE` if it doesn't exist yet, and its tables from [API/db/schema.sql](API/db/schema.sql). It's safe to run again: it never drops existing tables or data.
+
 ### 4. Configure the client
 
 ```bash
@@ -129,12 +132,11 @@ cp CLIENT/.env.example CLIENT/.env
 
 Run the API and the client in two separate terminals.
 
-**Terminal 1: API**
+**Terminal 1: API** (its packages were installed in step 3)
 
 ```bash
 cd API
-npm install
-npm start
+npm run dev
 ```
 
 You should see `API Server now listening on port 7000`. The server restarts automatically when you edit a file.
@@ -149,26 +151,60 @@ npm start
 
 The app opens at [http://localhost:3000](http://localhost:3000).
 
-### 6. Create an account
+### 6. Add demo data (optional)
+
+To try Snapshot with people and posts already in it, fill it with demo data:
+
+```bash
+cd API
+npm run db:seed
+```
+
+This creates six made-up people who follow each other, post, comment, like, share stories and chat. Log in as any of them with the password `snapshot-demo`:
+
+| Name | Email |
+| ---- | ----- |
+| Maya Torres | `maya.torres@example.com` |
+| Jonah Kim | `jonah.kim@example.com` |
+| Amara Okafor | `amara.okafor@example.com` |
+| Lukas Berg | `lukas.berg@example.com` |
+| Priya Nair | `priya.nair@example.com` |
+| Sofia Alvarez | `sofia.alvarez@example.com` |
+
+Running it again resets their profiles, posts, comments, likes, follows and stories. `npm run db:seed -- --remove` takes the demo accounts out of MySQL.
+
+How it works ([API/db/seed.js](API/db/seed.js)):
+
+- Each account needs a MySQL row, a Firebase account and Firestore documents for the chat, like one made on the Register page. The script signs in to Firebase as each person, with the settings in `CLIENT/src/firebaseConfig.json`, and creates their Firebase account the first time. The security rules apply to it exactly as to the app, so it needs no admin key.
+- It uploads the pictures once, writes the chats, then writes MySQL in one transaction.
+- It never changes other accounts. If resetting would delete another account's comment or like on a demo post, it stops without changing anything.
+- Chat messages can't be deleted under the rules, so each demo conversation is added only once, and a chat with other messages in it is left alone.
+
+The pictures are free Unsplash photos and public-domain illustrations; see [API/db/demo/CREDITS.md](API/db/demo/CREDITS.md).
+
+### 7. Create an account
 
 Sign up on the **Register** page rather than inserting users into MySQL by hand: registration also creates the Firebase account that chat relies on. Register a second account in another browser (or a private window) to try following, comments and chat between two users.
 
 ### Using your own Firebase project
 
-The client is preconfigured with the project's Firebase app in [CLIENT/src/firebase.js](CLIENT/src/firebase.js). To use your own instead:
+The client and `npm run db:seed` both use the Firebase project set in [CLIENT/src/firebaseConfig.json](CLIENT/src/firebaseConfig.json). These settings aren't secret: every visitor's browser receives them, and Firebase's security rules decide what each signed-in person may do. To use your own project instead:
 
 1. Create a project in the [Firebase console](https://console.firebase.google.com/) and add a web app.
 2. Enable **Authentication** with the Email/Password provider, **Cloud Firestore** and **Cloud Storage**.
-3. Replace the `firebaseConfig` object in `CLIENT/src/firebase.js` with your app's configuration.
+3. Replace the values in `CLIENT/src/firebaseConfig.json` with your web app's configuration.
 
 ## Available scripts
 
 | Location | Command         | What it does |
 | -------- | --------------- | ------------ |
-| `API`    | `npm start`     | Starts the API with nodemon (auto-restart on changes) |
+| `API`    | `npm run dev`   | Starts the API and restarts it when a file changes (Node's `--watch`) |
+| `API`    | `npm start`     | Starts the API without watching, as on a server |
+| `API`    | `npm run db:setup` | Creates the database and its tables; safe to run again |
+| `API`    | `npm run db:seed` | Adds the demo accounts and their content, or resets them to it |
+| `API`    | `npm run db:seed -- --remove` | Takes the demo accounts and their content out of MySQL |
 | `CLIENT` | `npm start`     | Starts the React development server on port 3000 |
 | `CLIENT` | `npm run build` | Builds an optimized production bundle into `CLIENT/build` |
-| `CLIENT` | `npm test`      | Runs the client test runner in watch mode |
 
 ## API reference
 
@@ -226,7 +262,7 @@ erDiagram
     posts ||--o{ likes : receives
 ```
 
-The full definition, with constraints and indexes, is in [API/schema.sql](API/schema.sql). Deleting a user or a post cascades to the rows that depend on it, and a user can like a post or follow another user only once.
+The full definition, with constraints and indexes, is in [API/db/schema.sql](API/db/schema.sql). Deleting a user or a post cascades to the rows that depend on it, and a user can like a post or follow another user only once.
 
 ## Project structure
 
@@ -234,13 +270,14 @@ The full definition, with constraints and indexes, is in [API/schema.sql](API/sc
 Snapshot/
 ├── API/                    Express REST API
 │   ├── controllers/        Request handlers and SQL queries
+│   ├── db/                 Schema, `npm run db:setup`, `npm run db:seed` and local MySQL options
+│   │   └── demo/           The demo people, posts and chats, their pictures and credits
 │   ├── middleware/         JWT check, login limits and central error handling
 │   ├── routes/             One router per resource
 │   ├── connect.js          MySQL connection pool
 │   ├── rules.js            Length limits and formats, the same as CLIENT/src/utils/rules.js
 │   ├── validate.js         Input checks shared by the controllers
 │   ├── index.js            Entry point: middleware, CORS and routes
-│   ├── schema.sql          Database schema
 │   └── .env.example        API configuration template
 └── CLIENT/                 React single-page app
     ├── public/
@@ -250,6 +287,7 @@ Snapshot/
     │   ├── pages/          Home, profile, friends, gallery, chat, login, register
     │   ├── axios.js        API client that attaches the JWT to each request
     │   ├── firebase.js     Firebase app, Auth, Firestore and Storage
+    │   ├── firebaseConfig.json  The Firebase project's web settings
     │   └── App.js          Routes and the protected layout
     └── .env.example        Client configuration template
 ```
@@ -261,8 +299,16 @@ Snapshot/
 | Browser console shows a CORS error | `CLIENT_URL` in `API/.env` must match the client's address exactly, with no trailing slash. Restart the API after changing it. |
 | Requests go to `undefined/api/...` | `CLIENT/.env` is missing, or the client was started before it was created. Stop the client and run `npm start` again. |
 | `ER_ACCESS_DENIED_ERROR` | Check `MYSQL_USER` and `MYSQL_PASSWORD` in `API/.env`. |
-| `ER_BAD_DB_ERROR` | The database does not exist yet: run step 2. |
+| `ER_BAD_DB_ERROR` | The database does not exist yet: run `npm run db:setup` in `API` (step 3). |
 | `ECONNREFUSED` on port 3306 | The MySQL server is not running. |
+
+## Credits and license
+
+Snapshot began as two [Lama Dev](https://github.com/safak) YouTube tutorials, built by following along: a social media app (React, Express, MySQL) and a real-time chat (React, Firebase). They were combined into one app, then reworked with bug and security fixes and a simpler setup.
+
+The demo data's photos are free photos from [Unsplash](https://unsplash.com), and its profile pictures are public-domain (CC0) illustrations from Lisa Wischofsky's Lorelei style; [API/db/demo/CREDITS.md](API/db/demo/CREDITS.md) credits each one.
+
+Released under the [MIT License](LICENSE). Lama Dev publishes the tutorial code without a license, so the MIT License covers the changes and additions made in this repository, not the parts that come from the tutorials.
 
 ## Author
 
