@@ -4,7 +4,11 @@
   @include themify($themes) {
     display: flex;
     flex-direction: column;
-    gap: 50px;
+    gap: 18px;
+
+    @include phone {
+      gap: 12px;
+    }
 
     h3 {
       color: themed(textColor);

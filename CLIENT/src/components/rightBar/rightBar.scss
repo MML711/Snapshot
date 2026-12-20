@@ -1,146 +1,129 @@
 @import "../../style.scss";
 
+// Beside the feed on computers: suggestions, recent chats and a footer, as
+// cards. It stays in view as the feed scrolls.
 .rightBar {
+  width: 318px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  @include laptop {
+    display: none;
+  }
+
   @include themify($themes) {
-    flex: 3;
-    position: sticky;
-    top: 70px;
-    height: calc(100vh - 70px);
-    // overflow: scroll;
-    background-color: themed(bgSoft);
-
-    @include mobile {
-      display: none;
-    }
-    @include tablet {
-      display: none;
+    .panel {
+      padding: 18px 18px 10px;
+      border: 1px solid themed(border);
+      border-radius: 18px;
+      background-color: themed(bg);
+      box-shadow: themed(shadow);
+      color: themed(textColor);
     }
 
-    &::-webkit-scrollbar {
-      display: none;
-    }
+    .title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 800;
 
-    .container {
-      padding: 20px;
+      a {
+        color: themed(brandText);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
 
-      .suggestion {
-        -webkit-box-shadow: 0px 0px 15px 1px rgba(0, 0, 0, 0.09);
-        -moz-box-shadow: 0px 0px 15px 1px rgba(0, 0, 0, 0.09);
-        box-shadow: 0px 0px 15px 1px rgba(0, 0, 0, 0.09);
-        height: 250px;
-        // max-height: 100% / 4;
-        padding: 20px;
-        margin-bottom: 20px;
-        background-color: themed(bg);
-
-        span {
-          color: grey;
-        }
-
-        .wrapper {
-          height: 100%;
-          overflow: scroll;
-          overflow-x: hidden;
-          display: flex;
-          flex-wrap: wrap;
-
-          .user {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin: 5px;
-            background-color: themed(bgSoft);
-          }
+        &:hover {
+          text-decoration: underline;
         }
       }
+    }
 
-      .item {
-        -webkit-box-shadow: 0px 0px 15px 1px rgba(0, 0, 0, 0.09);
-        -moz-box-shadow: 0px 0px 15px 1px rgba(0, 0, 0, 0.09);
-        box-shadow: 0px 0px 15px 1px rgba(0, 0, 0, 0.09);
-        height: 300px;
-        // max-height: 100% / 4;
-        padding: 20px;
-        margin-bottom: 20px;
-        background-color: themed(bg);
+    .empty {
+      margin: 6px 0 10px;
+      color: themed(textColorSoft);
+      font-size: 14px;
+    }
 
-        span {
-          color: grey;
-        }
+    // A line between rows.
+    .user + .user,
+    .chatRow + .chatRow {
+      border-top: 1px solid themed(border);
+    }
 
-        .wrapper {
-          height: 100%;
-          overflow: scroll;
-          overflow-x: hidden;
+    .user {
+      padding: 10px 0;
+    }
 
-          .user {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin: 20px 0px;
-            background-color: themed(bgSoft);
+    .chatRow {
+      @include bare-button;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      text-align: left;
 
-            .userInfo {
-              display: flex;
-              align-items: center;
-              gap: 20px;
-              position: relative;
+      &:hover .name {
+        text-decoration: underline;
+      }
 
-              img {
-                height: 40px;
-                width: 40px;
-                border-radius: 50%;
-                object-fit: cover;
-              }
+      img {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
 
-              p {
-                color: themed(textColorSoft);
-              }
+      .names {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.3;
+      }
 
-              span {
-                font-weight: 500;
-                color: themed(textColor);
-              }
+      .name {
+        font-weight: 700;
+        font-size: 14px;
+      }
 
-              .online {
-                width: 12px;
-                height: 12px;
-                border-radius: 50%;
-                background-color: limegreen;
-                border: 1px solid themed(textColorSoft);
-                position: absolute;
-                top: 0;
-                left: 30px;
-              }
-            }
+      .sub {
+        font-size: 12.5px;
+        color: themed(textColorSoft);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
 
-            // .time {
-            //   font-size: 12px;
-            //   font-weight: 500;
-            //   color: themed(textColor);
-            // }
+      .time {
+        align-self: flex-start;
+        padding-top: 2px;
+        font-size: 12px;
+        color: themed(faint);
+      }
+    }
 
-            // .buttons {
-            //   display: flex;
-            //   align-items: center;
-            //   gap: 10px;
+    .footer {
+      margin: 0;
+      padding: 0 6px;
+      font-size: 12.5px;
+      color: themed(faint);
 
-            //   button {
-            //     border: none;
-            //     padding: 5px;
-            //     color: white;
-            //     cursor: pointer;
+      a {
+        color: themed(textColorSoft);
+        font-weight: 600;
+        text-decoration: none;
 
-            //     &:first-child {
-            //       background-color: #5271ff;
-            //     }
-
-            //     &:last-child {
-            //       background-color: #f0544f;
-            //     }
-            //   }
-            // }
-          }
+        &:hover {
+          text-decoration: underline;
         }
       }
     }

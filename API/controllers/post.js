@@ -4,8 +4,11 @@ import { HttpError } from "../middleware/errors.js";
 import { toId, toText, toUrl } from "../validate.js";
 import { POST_MAX } from "../rules.js";
 
-const POSTS_WITH_AUTHOR =
-  "SELECT p.*, u.id AS userId, u.name, u.profilePic FROM posts AS p JOIN users AS u ON (u.id = p.userId)";
+// Each post with its author's name, username and picture, and how many
+// comments it has.
+const POSTS_WITH_AUTHOR = `SELECT p.*, u.id AS userId, u.name, u.username, u.profilePic,
+    (SELECT COUNT(*) FROM comments AS c WHERE c.postId = p.id) AS commentCount
+  FROM posts AS p JOIN users AS u ON (u.id = p.userId)`;
 
 // With ?userId=, that user's posts (their profile page). Without it, the
 // home feed.

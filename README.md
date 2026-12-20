@@ -11,13 +11,14 @@ Snapshot is built with a **React** front end, a **Node.js/Express** REST API bac
 
 - **Accounts**: register and log in. Passwords are hashed with bcrypt, and the API is protected by JSON Web Tokens that expire after 15 hours.
 - **Feed**: publish posts with text and an image, and delete your own posts.
-- **Likes and comments** on every post.
+- **Likes and comments** on every post, with counts; delete your own comments.
 - **Stories**: upload image stories, view them full size, and delete your own.
 - **Profiles**: cover photo, profile picture, city and website, all editable by the owner.
-- **Follow system**: follow and unfollow people, get "Suggestions for you", and see everyone you follow on the Friends page.
+- **Follow system**: follow and unfollow people, get "Suggestions for you" (saying who you know follows them), and see everyone you follow on the Friends page.
 - **Gallery**: every image a user has shared in posts and stories, in one grid.
-- **Real-time chat**: one-to-one conversations with text and image messages that update live.
-- **Dark mode**, remembered between visits, and a collapsible sidebar.
+- **Real-time chat**: one-to-one conversations with text and image messages that update live. Messages are grouped by sender, with the day and time at the start of each conversation, and a panel shows who you're talking to and the photos you've shared. Your latest chats also show beside the feed.
+- **Light and dark themes**: System follows the device's setting, or choose Light or Dark; remembered between visits. The login and register pages follow it too.
+- **Works on any screen**: a sidebar on computers that folds to icons on tablets, and a tab bar on phones.
 
 ## Tech stack
 
@@ -175,7 +176,7 @@ Running it again resets their profiles, posts, comments, likes, follows and stor
 
 How it works ([API/db/seed.js](API/db/seed.js)):
 
-- Each account needs a MySQL row, a Firebase account and Firestore documents for the chat, like one made on the Register page. The script signs in to Firebase as each person, with the settings in `CLIENT/src/firebaseConfig.json`, and creates their Firebase account the first time. The security rules apply to it exactly as to the app, so it needs no admin key.
+- Each account needs a MySQL row, a Firebase account and Firestore documents for the chat, like one made on the sign-up page. The script signs in to Firebase as each person, with the settings in `CLIENT/src/firebaseConfig.json`, and creates their Firebase account the first time. The security rules apply to it exactly as to the app, so it needs no admin key.
 - It uploads the pictures once, writes the chats, then writes MySQL in one transaction.
 - It never changes other accounts. If resetting would delete another account's comment or like on a demo post, it stops without changing anything.
 - Chat messages can't be deleted under the rules, so each demo conversation is added only once, and a chat with other messages in it is left alone.
@@ -184,7 +185,7 @@ The pictures are free Unsplash photos and public-domain illustrations; see [API/
 
 ### 7. Create an account
 
-Sign up on the **Register** page rather than inserting users into MySQL by hand: registration also creates the Firebase account that chat relies on. Register a second account in another browser (or a private window) to try following, comments and chat between two users.
+Sign up on the **Create an account** page (`/register`) rather than inserting users into MySQL by hand: signing up also creates the Firebase account that chat relies on. Create a second account in another browser (or a private window) to try following, comments and chat between two users.
 
 ### Using your own Firebase project
 
@@ -216,8 +217,9 @@ All endpoints are prefixed with `/api`. Everything except `/auth/*` requires a v
 | `POST` | `/auth/login` | Log in; returns `{ accessToken, info }` |
 | `POST` | `/auth/logout` | Log out |
 | `GET` | `/users/find/:userId` | Get a user's profile (the email only for your own) |
+| `GET` | `/users/by-username/:username` | The same, found by username (the chat stores only usernames) |
 | `PUT` | `/users` | Update your own profile; only the fields sent change |
-| `GET` | `/posts?userId=` | List posts, newest first; pass `userId` for one user's posts |
+| `GET` | `/posts?userId=` | List posts, newest first, each with its author's name, username and picture and its `commentCount`; pass `userId` for one user's posts |
 | `POST` | `/posts` | Create a post (text, an image, or both) |
 | `DELETE` | `/posts/:id` | Delete your own post |
 | `GET` | `/comments?postId=` | List a post's comments |
@@ -229,12 +231,12 @@ All endpoints are prefixed with `/api`. Everything except `/auth/*` requires a v
 | `GET` | `/relationships?followedUserId=` | List the IDs of a user's followers |
 | `POST` | `/relationships` | Follow a user |
 | `DELETE` | `/relationships?userId=` | Unfollow a user |
-| `GET` | `/stories` | Your stories and those of people you follow, newest first |
+| `GET` | `/stories` | Your stories and those of people you follow, newest first, each with its author's name, username and picture |
 | `POST` | `/stories` | Add a story |
 | `DELETE` | `/stories/:id` | Delete your own story |
 | `GET` | `/items/pictures/:userId` | All images a user has shared |
 | `GET` | `/items/friends/:userId` | Users that a user follows |
-| `GET` | `/items/suggestions/:userId` | Users that a user does not follow yet |
+| `GET` | `/items/suggestions/:userId` | Users that a user does not follow yet, with how many of the people they follow follow each one, and one of their names; those first |
 
 Errors come back as a JSON string with a status code the client can act on:
 
@@ -283,7 +285,7 @@ Snapshot/
     ├── public/
     ├── src/
     │   ├── components/     Posts, comments, stories, chat, sidebars, ...
-    │   ├── context/        Auth, Firebase auth, chat and dark-mode state
+    │   ├── context/        Auth, Firebase auth, chat and theme state
     │   ├── pages/          Home, profile, friends, gallery, chat, login, register
     │   ├── axios.js        API client that attaches the JWT to each request
     │   ├── firebase.js     Firebase app, Auth, Firestore and Storage

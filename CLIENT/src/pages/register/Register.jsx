@@ -1,9 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
-import "./register.scss";
+import "../auth/auth.scss";
+import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
+import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
+import Logo from "../../components/logo/Logo";
 import { useState } from "react";
 import { makeRequest } from "../../axios";
-import Add from "../../assets/Img/addAvatar.png";
-import AddPic from "../../assets/Img/addPicture.png";
 import {
   createUserWithEmailAndPassword,
   deleteUser,
@@ -135,10 +136,11 @@ const Register = () => {
   };
 
   return (
-    <div className="register">
+    <div className="auth register">
       <div className="card">
-        <div className="left">
-          <h1>Register</h1>
+        <div className="panel formPanel">
+          <Logo />
+          <h1>Create an account</h1>
           <form onSubmit={handleSubmit} noValidate>
             <input
               type="text"
@@ -184,7 +186,13 @@ const Register = () => {
                 onChange={handlePicture(setProfilePic)}
               />
               <label htmlFor="file1">
-                <img src={profilePreview || Add} alt="" />
+                {profilePreview ? (
+                  <img src={profilePreview} alt="" />
+                ) : (
+                  <span className="placeholder">
+                    <AccountCircleOutlinedIcon />
+                  </span>
+                )}
                 <span>
                   {profilePic ? "Change profile picture" : "Add a profile picture"}
                 </span>
@@ -197,7 +205,13 @@ const Register = () => {
                 onChange={handlePicture(setCoverPic)}
               />
               <label htmlFor="file2">
-                <img src={coverPreview || AddPic} alt="" />
+                {coverPreview ? (
+                  <img src={coverPreview} alt="" />
+                ) : (
+                  <span className="placeholder">
+                    <ImageOutlinedIcon />
+                  </span>
+                )}
                 <span>
                   {coverPic ? "Change cover picture" : "Add a cover picture"}
                 </span>
@@ -209,19 +223,19 @@ const Register = () => {
               </span>
             )}
             <button type="submit" disabled={loading}>
-              {loading ? "Creating your account..." : "Register"}
+              {loading ? "Creating your account..." : "Create account"}
             </button>
           </form>
         </div>
-        <div className="right">
+        <div className="panel brand">
           <h1>Hello There.</h1>
           <p>
-            Lorem, ipsum dolor sit amet consectetur adipisicing elit. Nam
-            eveniet nostrum non omnis mollitia nulla nobis similique nisi autem.
+            Make an account to start posting, follow people and chat with
+            them. The pictures are optional: you can add them later.
           </p>
-          <span>Do you have an account?</span>
+          <span>Already have an account?</span>
           <Link to="/login">
-            <button>Login</button>
+            <button>Log in</button>
           </Link>
         </div>
       </div>

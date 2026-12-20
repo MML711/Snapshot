@@ -1,218 +1,240 @@
 @import "../../style.scss";
 
+// Tall cards in a row that scrolls sideways.
 .stories {
   @include themify($themes) {
-    display: flex;
-    gap: 10px;
-    height: 250px;
-    width: 50vw;
-    margin-bottom: 30px;
     position: relative;
 
-    @include tablet {
-      height: 150px;
-      width: 75vw;
-    }
-
-    @include mobile {
-      height: 70px;
-      width: 78vw;
-      margin-bottom: 10;
-      justify-content: space-between;
-    }
-
-    .userStory {
-      width: 20%;
-      border-radius: 10px;
-      position: relative;
-
-      @include mobile {
-        flex: none;
-        width: 70px;
-        height: 70px;
-        border-radius: 50%;
-      }
-
-      // @include tablet {
-      //   width: 20%;
-      // }
-
-      img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        border-radius: 10%;
-
-        @include mobile {
-          border-radius: 50%;
-        }
-      }
-
-      span {
-        position: absolute;
-        bottom: 10px;
-        left: 10px;
-        color: white;
-        font-weight: 500;
-
-        @include mobile {
-          display: none;
-        }
-      }
-
-      button {
-        position: absolute;
-        bottom: 40px;
-        left: 10px;
-        color: white;
-        background-color: #5271ff;
-        border: none;
-        border-radius: 50%;
-        width: 30px;
-        height: 30px;
-        cursor: pointer;
-        font-size: 30px;
-        display: flex;
-        align-items: center;
-        justify-items: center;
-
-        @include mobile {
-          left: 0;
-          right: 0;
-          top: 0;
-          bottom: 0;
-          margin: auto;
-        }
-      }
-    }
-
-    .container {
-      width: 80%;
-      height: 100%;
-      right: 0;
+    .row {
       display: flex;
-      position: relative;
-      overflow: scroll;
-      overflow-y: hidden;
+      gap: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
 
       &::-webkit-scrollbar {
         display: none;
       }
+    }
 
-      /* .left {
-        width: 25px;
-        height: 25px;
-        background-color: #fff7f7;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+    .status {
+      align-self: center;
+      padding: 0 10px;
+      font-size: 14px;
+      color: themed(textColorSoft);
+    }
+
+    .story {
+      position: relative;
+      flex: 0 0 112px;
+      height: 192px;
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: themed(surface);
+
+      @include phone {
+        flex-basis: 96px;
+        height: 164px;
+      }
+    }
+
+    // The picture with a shade at the bottom, so the name reads on any photo.
+    .open {
+      @include bare-button;
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: relative;
+
+      &::after {
+        content: "";
         position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 5px;
-        margin: auto;
-        cursor: pointer;
-        opacity: 0.5;
-        z-index: 2;
+        inset: 45% 0 0;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
       }
 
-      .right {
-        width: 25px;
-        height: 25px;
-        background-color: #fff7f7;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        right: 0px;
-        margin: auto;
-        cursor: pointer;
-        opacity: 0.5;
-        z-index: 2;
-      } */
-
-      .wrapper {
-        gap: 10px;
+      .photo {
+        width: 100%;
         height: 100%;
-        display: flex;
-        // transition: all 1.5s ease;
+        object-fit: cover;
+        display: block;
+      }
+    }
 
-        .story {
-          width: 10vw;
-          height: 100%;
-          display: flex;
-          align-items: center;
-          position: relative;
+    .ring {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 1;
+      width: 38px;
+      height: 38px;
+      box-sizing: border-box;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, #5271ff, #a25bff);
 
-          @include mobile {
-            flex: none;
-            width: 70px;
-            height: 70px;
-            border-radius: 50%;
-          }
+      img {
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;
+        border-radius: 50%;
+        border: 2px solid white;
+        object-fit: cover;
+        display: block;
+      }
+    }
 
-          @include tablet {
-            width: 14vw;
-          }
+    .who {
+      position: absolute;
+      left: 10px;
+      right: 8px;
+      bottom: 9px;
+      z-index: 1;
+      color: white;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.25;
+      text-align: left;
+    }
 
-          .more {
-            position: absolute;
-            bottom: 0;
-            right: 0;
-            color: orangered;
-            cursor: pointer;
-          }
+    // "Create story": your picture on top, a + button, the words below.
+    .create {
+      @include bare-button;
+      // A button centres its content top to bottom; start at the top.
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      border: 1px solid themed(border);
+      background-color: themed(bg);
+      box-sizing: border-box;
 
-          img {
-            width: 100%;
-            height: 100%;
-            border-radius: 10px;
-            object-fit: cover;
-            cursor: pointer;
-          }
+      .pic {
+        width: 100%;
+        height: 128px;
+        object-fit: cover;
+        display: block;
 
-          button {
-            position: absolute;
-            bottom: 30px;
-            right: 0;
-            border: none;
-            background-color: #f0544f;
-            padding: 5px;
-            cursor: pointer;
-            color: white;
-          }
-
-          // Why a delete failed, across the top of the story.
-          .storyError {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            margin: 0;
-            padding: 4px 6px;
-            border-radius: 10px 10px 0 0;
-            background-color: #b3261e;
-            color: white;
-            font-size: 12px;
-            z-index: 1;
-          }
-
-          span {
-            position: absolute;
-            bottom: 10px;
-            left: 10px;
-            color: white;
-            font-weight: 500;
-
-            @include mobile {
-              display: none;
-            }
-          }
+        @include phone {
+          height: 104px;
         }
+      }
+
+      .plus {
+        position: absolute;
+        top: 110px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 38px;
+        height: 38px;
+        box-sizing: border-box;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background-color: $brand;
+        color: white;
+        border: 4px solid themed(bg);
+
+        svg {
+          font-size: 20px;
+        }
+
+        @include phone {
+          top: 86px;
+        }
+      }
+
+      .who {
+        left: 0;
+        right: 0;
+        bottom: 12px;
+        color: themed(textColor);
+        text-align: center;
+      }
+
+      &:hover .plus {
+        background-color: #4361f5;
+      }
+    }
+
+    // Your own stories: a menu with Delete in the top right corner.
+    .more {
+      @include icon-button;
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 2;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: rgba(0, 0, 0, 0.45);
+      color: white;
+
+      svg {
+        font-size: 20px;
+      }
+    }
+
+    .menu {
+      position: absolute;
+      top: 42px;
+      right: 8px;
+      z-index: 2;
+      padding: 4px;
+      border-radius: 10px;
+      background-color: themed(bg);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+
+      .delete {
+        @include bare-button;
+        padding: 6px 12px;
+        border-radius: 8px;
+        color: themed(danger);
+        font-weight: 600;
+        font-size: 13px;
+
+        &:hover {
+          background-color: themed(surface);
+        }
+      }
+    }
+
+    // Why a delete failed, across the top of the story.
+    .storyError {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 3;
+      margin: 0;
+      padding: 4px 6px;
+      background-color: #b3261e;
+      color: white;
+      font-size: 12px;
+    }
+
+    .arrow {
+      @include icon-button;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: themed(bg);
+      color: themed(textColor);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+
+      &.back {
+        left: 8px;
+      }
+
+      &.next {
+        right: 8px;
+      }
+
+      // Phones scroll the row with a finger.
+      @include phone {
+        display: none;
       }
     }
   }

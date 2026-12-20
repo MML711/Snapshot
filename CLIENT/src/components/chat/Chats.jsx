@@ -1,58 +1,33 @@
-import { doc, onSnapshot } from "firebase/firestore";
-import React, { useContext, useEffect, useState } from "react";
-import { db } from "../../firebase";
-import { FirebaseAuthContext } from "../../context/firebaseAuthContext";
+import React, { useContext } from "react";
 import { ChatContext } from "../../context/chatContext";
-import { avatarOf } from "../../utils/images";
+import { FirebaseAuthContext } from "../../context/firebaseAuthContext";
+import { lastMessageText, useChatList } from "../../utils/chatList";
+import ChatRow from "./ChatRow";
 
-// Newest first. A chat whose server timestamp hasn't arrived yet (it was just
-// updated on this device) counts as the newest.
-const byDate = (a, b) =>
-  (b[1].date?.toMillis?.() ?? Infinity) - (a[1].date?.toMillis?.() ?? Infinity);
-
+// Your chats, newest first, with the open one marked.
 const Chats = () => {
-  const [chats, setChats] = useState({});
-
+  const { chats, error } = useChatList();
+  const { data, dispatch } = useContext(ChatContext);
   const { firebaseCurrentUser } = useContext(FirebaseAuthContext);
-  const { dispatch } = useContext(ChatContext);
 
-  const uid = firebaseCurrentUser?.uid;
-
-  // The listener is removed when the user changes or the page closes.
-  useEffect(() => {
-    if (!uid) return undefined;
-
-    const unsub = onSnapshot(
-      doc(db, "userChats", uid),
-      (snap) => setChats(snap.data() || {}),
-      (err) => console.error("Couldn't load chats:", err)
-    );
-    return unsub;
-  }, [uid]);
-
-  const handleSelect = (u) => {
-    dispatch({ type: "CHANGE_USER", payload: u });
-  };
+  if (error) return <p className="chatsNote">Couldn't load your chats.</p>;
+  if (!chats) return <p className="chatsNote">Loading...</p>;
+  if (chats.length === 0) {
+    return <p className="chatsNote">No chats yet. Find someone by username to start one.</p>;
+  }
 
   return (
     <div className="chats">
-      {Object.entries(chats)
-        .filter(([, chat]) => chat.userInfo)
-        .sort(byDate)
-        .map(([chatId, chat]) => (
-          <div
-            className="userChat"
-            key={chatId}
-            onClick={() => handleSelect(chat.userInfo)}
-            tabIndex="0"
-          >
-            <img src={avatarOf(chat.userInfo.photoURL)} alt="" />
-            <div className="userChatInfo">
-              <span>{chat.userInfo.displayName}</span>
-              <p>{chat.lastMessage?.text}</p>
-            </div>
-          </div>
-        ))}
+      {chats.map((chat) => (
+        <ChatRow
+          key={chat.chatId}
+          userInfo={chat.userInfo}
+          line={lastMessageText(chat.lastMessage, firebaseCurrentUser?.uid)}
+          date={chat.date?.toDate?.()}
+          current={chat.chatId === data.chatId}
+          onClick={() => dispatch({ type: "CHANGE_USER", payload: chat.userInfo })}
+        />
+      ))}
     </div>
   );
 };

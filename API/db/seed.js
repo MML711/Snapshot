@@ -320,6 +320,20 @@ async function seedFirebase(firebase, stats) {
         continue;
       }
       if (have.length === ids.length) {
+        // Chat lists written before the last message said who sent it
+        // (for "You: ..."): add the sender.
+        const last = chat.messages[chat.messages.length - 1];
+        const sender = as[last.from];
+        const receiver = as[last.from === aKey ? bKey : aKey];
+        const lists = await Promise.all([sender, receiver].map((p) => p.read(`userChats/${p.uid}`)));
+        if (lists.some((list) => list?.[chatId] && !list[chatId].lastMessage?.senderId)) {
+          const fix = [[[chatId, "lastMessage"], { text: last.text || "Photo", senderId: sender.uid }]];
+          await sender.commit([
+            writes.update(`userChats/${sender.uid}`, fix),
+            writes.update(`userChats/${receiver.uid}`, fix),
+          ]);
+          stats.chatsGivenSender++;
+        }
         stats.chatsComplete++;
         continue;
       }
@@ -352,7 +366,7 @@ async function seedFirebase(firebase, stats) {
         ...(m.photo && { img: urls.chat[m.photo] }),
       };
       const last = [
-        [[chatId, "lastMessage"], { text: m.text || "Photo" }],
+        [[chatId, "lastMessage"], { text: m.text || "Photo", senderId: sender.uid }],
         [[chatId, "date"], date],
       ];
       await sender.commit([
@@ -488,6 +502,7 @@ async function seed(target) {
     chatsAdded: 0,
     chatsComplete: 0,
     chatsLeftAlone: 0,
+    chatsGivenSender: 0,
     mysqlCreated: 0,
     posts: 0,
     comments: 0,
@@ -502,6 +517,7 @@ async function seed(target) {
   console.log(`  chat profiles  ${personKeys.length} ready (${stats.profilesUpdated} updated)`);
   console.log(
     `  chats          ${stats.chatsAdded} added or completed, ${stats.chatsComplete} already complete` +
+      (stats.chatsGivenSender ? `, ${stats.chatsGivenSender} given who sent the last message` : "") +
       (stats.chatsLeftAlone ? `, ${stats.chatsLeftAlone} left alone (they have other messages)` : "")
   );
 

@@ -1,116 +1,94 @@
 import "./leftBar.scss";
-import Friends from "../../assets/1.png";
-import Groups from "../../assets/2.png";
-import Market from "../../assets/3.png";
-import Watch from "../../assets/4.png";
-import Memories from "../../assets/5.png";
-import Events from "../../assets/6.png";
-import Gaming from "../../assets/7.png";
-import Gallery from "../../assets/8.png";
-import Videos from "../../assets/9.png";
-import Messages from "../../assets/10.png";
-import Tutorials from "../../assets/11.png";
-import Courses from "../../assets/12.png";
-import Fund from "../../assets/13.png";
 import { useContext } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
+import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
+import PeopleAltRoundedIcon from "@mui/icons-material/PeopleAltRounded";
+import PhotoLibraryOutlinedIcon from "@mui/icons-material/PhotoLibraryOutlined";
+import PhotoLibraryRoundedIcon from "@mui/icons-material/PhotoLibraryRounded";
+import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
+import ChatBubbleRoundedIcon from "@mui/icons-material/ChatBubbleRounded";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import { AuthContext } from "../../context/authContext";
-import { Link } from "react-router-dom";
 import { avatarOf } from "../../utils/images";
+import Logo from "../logo/Logo";
+import { ThemeButton, ThemeChoice } from "../theme/ThemeChoice";
 
-const LeftBar = ({ side }) => {
-  const { currentUser } = useContext(AuthContext);
+// The menu down the left side: the pages, New post, the theme (System,
+// Light or Dark), and who's logged in with Log out. It folds to icons on
+// tablets and on the Messages page (`compact`), where the theme is one
+// button that moves to the next choice. On phones it's the tab bar along the
+// bottom (the top bar then holds the theme and Log out).
+const LeftBar = ({ compact }) => {
+  const { currentUser, logout } = useContext(AuthContext);
+  const navigate = useNavigate();
+
+  const pages = [
+    { to: "/", label: "Home", Icon: HomeOutlinedIcon, ActiveIcon: HomeRoundedIcon },
+    {
+      to: `/friends/${currentUser.id}`,
+      label: "Friends",
+      Icon: PeopleAltOutlinedIcon,
+      ActiveIcon: PeopleAltRoundedIcon,
+    },
+    {
+      to: `/gallery/${currentUser.id}`,
+      label: "Gallery",
+      Icon: PhotoLibraryOutlinedIcon,
+      ActiveIcon: PhotoLibraryRoundedIcon,
+    },
+    {
+      to: "/chat",
+      label: "Messages",
+      Icon: ChatBubbleOutlineRoundedIcon,
+      ActiveIcon: ChatBubbleRoundedIcon,
+    },
+  ];
+
+  // The box for new posts is at the top of the home page: go there and put
+  // the cursor in it.
+  const newPost = () => navigate("/", { state: { compose: Date.now() } });
 
   return (
-    <div className={`leftBar ${side && "off"}`}>
-      <div className="container">
-        <div className="menu">
-          <Link
-            to={`/profile/${currentUser.id}`}
-            style={{ textDecoration: "inherit", color: "inherit" }}
-          >
-            <div className="user" tabIndex="0">
-              <img src={avatarOf(currentUser.profilePic)} alt="" />
-              <span>{currentUser.name}</span>
-            </div>
-          </Link>
-          <Link
-            to={`/friends/${currentUser.id}`}
-            style={{ textDecoration: "inherit", color: "inherit" }}
-          >
-            <div className="item" tabIndex="0">
-              <img src={Friends} alt="" />
-              <span>Friends</span>
-            </div>
-          </Link>
-          <div className="item">
-            <img src={Groups} alt="" />
-            <span>Groups</span>
-          </div>
-          <div className="item">
-            <img src={Market} alt="" />
-            <span>Market Place</span>
-          </div>
-          <div className="item">
-            <img src={Watch} alt="" />
-            <span>Watch</span>
-          </div>
-          <div className="item">
-            <img src={Memories} alt="" />
-            <span>Memories</span>
-          </div>
-        </div>
-        <hr />
-        <div className="menu">
-          <span>Your Shortcuts</span>
-          <div className="item">
-            <img src={Events} alt="" />
-            <span>Events</span>
-          </div>
-          <div className="item">
-            <img src={Gaming} alt="" />
-            <span>Gaming</span>
-          </div>
-          <Link
-            to={`/gallery/${currentUser.id}`}
-            style={{ textDecoration: "inherit", color: "inherit" }}
-          >
-            <div className="item" tabIndex="0">
-              <img src={Gallery} alt="" />
-              <span>Gallery</span>
-            </div>
-          </Link>
-          <div className="item">
-            <img src={Videos} alt="" />
-            <span>Videos</span>
-          </div>
-          <Link
-            to="/chat"
-            style={{ textDecoration: "inherit", color: "inherit" }}
-          >
-            <div className="item" tabIndex="0">
-              <img src={Messages} alt="" />
-              <span>Messages</span>
-            </div>
-          </Link>
-        </div>
-        <hr />
-        <div className="menu">
-          <span>Others</span>
-          <div className="item">
-            <img src={Fund} alt="" />
-            <span>Fundraiser</span>
-          </div>
-          <div className="item">
-            <img src={Tutorials} alt="" />
-            <span>Tutorials</span>
-          </div>
-          <div className="item">
-            <img src={Courses} alt="" />
-            <span>Courses</span>
-          </div>
-        </div>
+    <aside className={`leftBar ${compact ? "compact" : ""}`}>
+      <Logo />
+      <nav className="menu" aria-label="Main menu">
+        {pages.map(({ to, label, Icon, ActiveIcon }) => (
+          <NavLink key={label} to={to} end className="item" title={label}>
+            {({ isActive }) => (
+              <>
+                {isActive ? <ActiveIcon /> : <Icon />}
+                <span className="label">{label}</span>
+              </>
+            )}
+          </NavLink>
+        ))}
+        <NavLink to={`/profile/${currentUser.id}`} end className="item" title="Profile">
+          <img src={avatarOf(currentUser.profilePic)} alt="" />
+          <span className="label">Profile</span>
+        </NavLink>
+      </nav>
+      <button className="newPost" onClick={newPost} title="New post">
+        <AddRoundedIcon />
+        <span className="label">New post</span>
+      </button>
+      <div className="theme">
+        <ThemeChoice />
+        <ThemeButton />
       </div>
-    </div>
+      <div className="me">
+        <img src={avatarOf(currentUser.profilePic)} alt="" />
+        <div className="names">
+          <span className="name">{currentUser.name}</span>
+          <span className="username">@{currentUser.username}</span>
+        </div>
+        <button className="logout" onClick={logout} aria-label="Log out" title="Log out">
+          <LogoutRoundedIcon />
+        </button>
+      </div>
+    </aside>
   );
 };
 

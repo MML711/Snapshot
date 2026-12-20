@@ -1,120 +1,267 @@
 @import "../../style.scss";
 
+// Folded to icons: on tablets, and on the Messages page so the conversation
+// gets the room. The names stay for screen readers, and show as tooltips.
+@mixin folded {
+  width: 84px;
+  padding: 22px 14px 18px;
+  align-items: center;
+
+  .appLogo {
+    padding: 0 0 22px;
+
+    .word {
+      @include visually-hidden;
+    }
+  }
+
+  .label {
+    @include visually-hidden;
+  }
+
+  .item,
+  .newPost,
+  .themeButton {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .newPost {
+    margin: 14px 0 0;
+  }
+
+  .themeChoice,
+  .me img,
+  .me .names {
+    display: none;
+  }
+
+  .themeButton {
+    display: inline-grid;
+  }
+
+  .me {
+    border: 0;
+    padding: 0;
+
+    .logout {
+      width: 48px;
+      height: 48px;
+    }
+  }
+}
+
 .leftBar {
   @include themify($themes) {
-    // flex: 2;
-    width: 220px;
     position: sticky;
-    top: 70px;
-    height: calc(100vh - 70px);
-    overflow: scroll;
+    top: 0;
+    height: 100vh;
+    width: 264px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 16px 18px;
+    overflow-y: auto;
     background-color: themed(bg);
-    color: themed(textColor);
-    transition: width 0.5s ease-out;
-
-    @include mobile {
-      width: 0;
-      span {
-        opacity: 0;
-        visibility: hidden;
-      }
-    }
-
-    @include tablet {
-      width: 156px;
-    }
-
-    @media (width < 600px) {
-      width: 72px;
-      span {
-        opacity: 0;
-        visibility: hidden;
-      }
-    }
+    border-right: 1px solid themed(border);
+    color: themed(textColorSoft);
 
     &::-webkit-scrollbar {
       display: none;
     }
 
-    &.off {
-      transition: width 0.5s ease-out;
-      width: 72px;
+    .appLogo {
+      padding: 0 10px 22px;
+    }
 
-      span {
-        display: none;
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 46px;
+      padding: 0 12px;
+      border-radius: 12px;
+      color: inherit;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+
+      &:hover {
+        background-color: themed(surface);
+        color: themed(textColor);
       }
 
-      @include mobile {
-        display: none;
+      &.active {
+        background-color: themed(brandSoft);
+        color: themed(brandText);
+        font-weight: 700;
+      }
+
+      img {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        object-fit: cover;
       }
     }
 
-    .container {
-      padding: 20px;
+    .newPost {
+      @include bare-button;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 46px;
+      margin: 14px 4px 0;
+      border-radius: 14px;
+      background-color: $brand;
+      color: white;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 6px 16px rgba(82, 113, 255, 0.28);
 
-      @include mobile {
-        padding: 10px;
-        // width: 100%;
+      &:hover {
+        background-color: #4361f5;
+      }
+    }
+
+    // The theme, kept at the bottom above you and Log out.
+    .theme {
+      margin-top: auto;
+      padding: 0 2px 4px;
+    }
+
+    // Only in the folded menu (below).
+    .themeButton {
+      @include icon-button;
+      display: none;
+      border-radius: 12px;
+
+      &:hover {
+        background-color: themed(surface);
+        color: themed(textColor);
+      }
+    }
+
+    .me {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid themed(border);
+      border-radius: 14px;
+
+      img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
       }
 
-      hr {
-        margin: 20px 0px;
-        border: none;
-        height: 0.5px;
-        background-color: themed(border);
+      .names {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.3;
+      }
+
+      .name,
+      .username {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .name {
+        color: themed(textColor);
+        font-weight: 700;
+        font-size: 14px;
+      }
+
+      .username {
+        font-size: 12.5px;
+      }
+
+      .logout {
+        @include icon-button;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+
+        &:hover {
+          background-color: themed(surface);
+          color: themed(danger);
+        }
+      }
+    }
+
+    &.compact {
+      @include folded;
+    }
+
+    @include tablet {
+      @include folded;
+    }
+
+    // Phones: the tab bar along the bottom, with the pages only. The theme
+    // and Log out are in the top bar, and the box for new posts is at the top
+    // of the home page.
+    @include phone {
+      position: fixed;
+      top: auto;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      width: auto;
+      height: 64px;
+      padding: 0 8px;
+      align-items: stretch;
+      overflow: visible;
+      border-right: 0;
+      border-top: 1px solid themed(border);
+
+      .appLogo,
+      .newPost,
+      .theme,
+      .me {
+        display: none;
       }
 
       .menu {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
+        height: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-around;
+        gap: 0;
+      }
 
-        @include mobile {
-          gap: 10px;
-        }
+      .item {
+        width: 52px;
+        height: 44px;
+        border-radius: 14px;
+      }
 
-        span {
-          font-size: 12px;
-        }
+      .item img {
+        width: 28px;
+        height: 28px;
+      }
 
-        .user {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-
-          &:hover,
-          &:focus {
-            background-color: themed(foc);
-          }
-
-          img {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            object-fit: cover;
-          }
-          span {
-            font-size: 14px;
-          }
-        }
-
-        .item {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-
-          &:hover,
-          &:focus {
-            background-color: themed(foc);
-          }
-
-          img {
-            width: 30px;
-          }
-          span {
-            font-size: 14px;
-          }
-        }
+      .item.active img {
+        outline: 2px solid $brand;
+        outline-offset: 1px;
       }
     }
   }

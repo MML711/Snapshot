@@ -4,7 +4,8 @@ import {
   useNavigate,
   useSearchParams,
 } from "react-router-dom";
-import "./login.scss";
+import "../auth/auth.scss";
+import Logo from "../../components/logo/Logo";
 import { useContext, useState } from "react";
 import { AuthContext } from "../../context/authContext";
 import { errorMessage } from "../../utils/errors";
@@ -55,21 +56,22 @@ const Login = () => {
   };
 
   return (
-    <div className="login">
+    <div className="auth login">
       <div className="card">
-        <div className="left">
+        <div className="panel brand">
           <h1>Hello There.</h1>
           <p>
-            Lorem, ipsum dolor sit amet consectetur adipisicing elit. Nam
-            eveniet nostrum non omnis mollitia nulla nobis similique nisi autem.
+            Post photos, share stories, follow your friends and chat with
+            them in real time.
           </p>
-          <span>Don't have an account?</span>
+          <span>New to Snapshot?</span>
           <Link to="/register">
-            <button>Register</button>
+            <button>Create an account</button>
           </Link>
         </div>
-        <div className="right">
-          <h1>Login</h1>
+        <div className="panel formPanel">
+          <Logo />
+          <h1>Log in</h1>
           <form onSubmit={handleLogin} noValidate>
             <input
               type="email"
@@ -98,7 +100,7 @@ const Login = () => {
               </span>
             )}
             <button type="submit" disabled={loading}>
-              {loading ? "Logging in..." : "Login"}
+              {loading ? "Logging in..." : "Log in"}
             </button>
           </form>
         </div>

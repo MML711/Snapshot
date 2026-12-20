@@ -1,0 +1,30 @@
+@import "../../style.scss";
+
+.appLogo {
+  @include themify($themes) {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: themed(textColor);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 21px;
+    letter-spacing: -0.02em;
+  }
+
+  .mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: white;
+    background: $brand-gradient;
+    box-shadow: 0 4px 12px rgba(82, 113, 255, 0.35);
+
+    svg {
+      font-size: 22px;
+    }
+  }
+}
